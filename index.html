@@ -51,6 +51,10 @@
         </div></div>
       </div>
     </div>
+    <div id="v-program" class="side" hidden><h2>Program</h2>
+      <div class="pille" style="margin:16px 0 22px"><div id="pfane" role="group" aria-label="Visning"><button data-f="okter">Økter</button><button data-f="laer">Lær</button></div></div><div id="pOkter"></div><div id="pLaer"></div></div>
+    <div id="v-plan" class="side" hidden><button class="lenke tilbake" id="plTilbake"><svg viewBox="0 0 10 16"><path d="M8 1L2 8l6 7"/></svg>Program</button><div id="planI"></div><div class="startrad" id="startrad"><button class="knapp" id="startLive"></button></div></div>
+    <div id="v-les" class="side" hidden><button class="lenke tilbake" id="lesTilbake"><svg viewBox="0 0 10 16"><path d="M8 1L2 8l6 7"/></svg>Lær</button><div id="lesI"></div></div>
     <div id="v-fremgang" class="side" hidden>
       <div class="pille" style="margin-bottom:22px"><div id="periode" role="group" aria-label="Periode"><button data-d="28">4 uker</button><button data-d="91">3 mnd</button><button data-d="365">1 år</button><button data-d="0">Alt</button></div></div>
       <h2 id="overskrift"></h2><p id="ingress" class="stille"></p>
@@ -61,7 +65,7 @@
         <section class="del" id="kantdel"><h3 id="kantT"></h3>
           <div class="kanter" id="kanter2" role="group" aria-label="Kant i grafen"></div>
           <div id="grafboks"><div class="fremgang" id="fremgang"></div>
-            <label class="valgrad">Holdetid<select id="holdvalg"></select></label>
+            <label class="valgrad">Type hold<select id="holdvalg"></select></label>
             <svg id="graf" role="img" aria-label="Tyngste sett per dag for hver hånd, med trendlinje"></svg><p id="grafinfo" class="info" aria-live="polite"></p></div>
           <p id="kantTom" class="stille" style="padding-top:16px"></p></section>
         <section class="del"><h3 id="volT">Volum</h3>
@@ -71,7 +75,7 @@
         <section class="del"><h3>Treningsdager</h3><p class="stille" id="kalT"></p><div id="kal"></div><p id="kalinfo" class="info" aria-live="polite"></p></section>
         <section class="del"><h3>Siste rekorder</h3><div id="reklist"></div></section>
         <button class="knapp lys" id="csv" style="margin-top:34px;width:100%">Last ned alle sett som CSV</button>
-        <p class="stille smaa">Bare sett på minst 5 sekunder teller som styrke. Volum teller alle sett. Trenden er en rett linje gjennom tyngste sett per dag, med 95 % usikkerhet. Den vises fra fire treningsdager over minst to uker.</p>
+        <p class="stille smaa">Bare sett på minst 5 sekunder teller som styrke, og bare hold av samme type og med samme grep sammenlignes. Volum teller alle sett. Trenden er en rett linje gjennom tyngste sett per dag, med 95 % usikkerhet. Den vises fra fire treningsdager over minst to uker.</p>
       </div>
     </div>
     <div id="v-logg" class="side" hidden><div class="topprad"><h2>Økter</h2><button class="knapp" id="nyOkt">Legg inn økt</button></div><div id="liste"></div><button id="mer" class="lenke" hidden>Vis flere økter</button></div>
@@ -91,6 +95,7 @@
   </main>
   <nav class="faner" role="tablist" aria-label="Sider">
     <button role="tab" data-v="tren"><svg viewBox="0 0 24 24"><path d="M6 8c2-3 4-4.5 6-4.5S16 5 18 8"/><rect x="4" y="8" width="16" height="12.5" rx="2.5"/><path d="M8 12h8M8 16.5h8"/></svg>Tren</button>
+    <button role="tab" data-v="program"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>Program</button>
     <button role="tab" data-v="fremgang"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg>Fremgang</button>
     <button role="tab" data-v="logg"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Økter</button>
     <button role="tab" data-v="mer"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg>Mer<i id="varsel" hidden></i></button>
@@ -98,6 +103,14 @@
 </div>
 
 <div id="heng" hidden role="dialog" aria-modal="true" aria-label="Tidtaker"><div class="lag"><p></p><div role="timer"></div></div><div class="lag" id="farget" aria-hidden="true"><p></p><div></div></div><div class="hk"><button id="avbryt">Avbryt</button><button id="slapp">Jeg slapp</button></div></div>
+<div id="live" hidden role="dialog" aria-modal="true" aria-labelledby="liveTittel">
+  <div class="ltopp"><strong id="liveTittel"></strong><button id="liveLukk" aria-label="Avslutt økta"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+  <div id="liveI"><div id="liveStrek" aria-hidden="true"></div>
+    <div class="lmidt"><div id="liveBlokk"></div><p id="liveHva" aria-live="assertive"></p><div id="liveTid" role="timer"></div><div class="lfyll"><i id="liveFyll"></i></div><div id="liveJust"><button data-s="-15">−15 s</button><button data-s="15">+15 s</button></div>
+      <p id="liveDet"></p><div id="liveVekt"><button data-d="-0.5" aria-label="0,5 kg mindre">−</button><span><b id="liveKg"></b> <span id="liveKgE"></span></span><button data-d="0.5" aria-label="0,5 kg mer">+</button></div></div>
+    <div class="lknapp"><button id="livePause"></button><button id="liveNeste"></button></div></div>
+  <div id="liveFerdig" hidden><div id="ferdigI"></div><div class="lknapp"><button id="ferdigOkt">Se økta</button><button id="ferdigLukk">Ferdig</button></div></div>
+</div>
 <div id="toast" role="status" hidden><span></span><button>Angre</button></div>
 
 <dialog id="oppsettD" aria-labelledby="oT"><form method="dialog"><h3 id="oT">Oppsett</h3>
@@ -118,6 +131,7 @@
   <p id="lF" role="status" class="stille">Hånda bytter av seg selv etter hvert sett.</p>
   <button class="knapp">Legg til sett</button><button type="button" class="knapp lys" id="lFerdig">Ferdig</button></form></dialog>
 <dialog id="datoD" aria-labelledby="dT"><form id="datoskjema"><h3 id="dT">Endre dato på økta</h3><p class="stille">Alle settene flyttes. Finnes det en økt på datoen fra før, slås de sammen.</p><label class="felt">Ny dato<input id="dD" type="date" required></label><button class="knapp">Flytt økta</button><button type="button" class="knapp lys" id="dA">Avbryt</button></form></dialog>
+<dialog id="avsluttD" aria-labelledby="aT"><form method="dialog"><h3 id="aT">Avslutte økta?</h3><p class="stille">Settene du har gjort er allerede lagret.</p><button type="button" class="knapp" id="avFortsett">Fortsett økta</button><button type="button" class="knapp lys" id="avSenere">Fortsett senere</button><button type="button" class="knapp lys" id="avFerdig">Avslutt og se oppsummering</button></form></dialog>
 <dialog id="rediger" aria-labelledby="redT"><form id="redskjema"><h3 id="redT">Endre sett</h3>
   <label class="felt">Kant<select id="rk"></select></label>
   <div class="to"><label class="felt">Hånd<select id="rh"><option value="V">Venstre</option><option value="H">Høyre</option></select></label><label class="felt">Dato<input id="rd" type="date" required></label></div>

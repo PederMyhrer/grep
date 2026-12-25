@@ -6,6 +6,13 @@ export const ukeStart = t => { const d = new Date(dagStart(t)); d.setDate(d.getD
 export const mndStart = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
 export const sum = (l, f) => l.reduce((n, e) => n + f(e), 0);
 
+// Hold av ulik lengde og med ulikt grep kan ikke sammenlignes, så de holdes fra hverandre
+export const klasse = e => e.n > 1 ? 'rep' : e.s < 5 ? '' : e.s <= 12.5 ? 'kort' : e.s < 30 ? 'lang' : 'sene';
+export const gruppe = e => { const k = klasse(e); return k && k + (e.g && e.g !== 'h' ? '-' + e.g : ''); };
+export const holdt = e => e.s * (e.n || 1);
+// Gruppa med flest treningsdager, den nyeste hvis det er likt
+export function vanligst(l) { const m = new Map(); for (const e of l) { const g = gruppe(e); if (g) { const q = m.get(g) || { d: new Set(), t: 0 }; q.d.add(dagStart(e.t)); q.t = Math.max(q.t, e.t); m.set(g, q); } } return [...m].sort((a, b) => b[1].d.size - a[1].d.size || b[1].t - a[1].t)[0]?.[0] || ''; }
+
 // Tyngste sett per dag
 export function dagsbeste(l) { const m = new Map(); for (const e of l) { const d = dagStart(e.t), g = m.get(d); if (!g || e.kg > g.kg) m.set(d, { ...e, d }); } return [...m.values()].sort((a, b) => a.d - b.d); }
 
@@ -22,13 +29,13 @@ export function trend(p) {
 // Første og siste treningsdag for hvert par av kant og hånd
 export function endringer(l, kanter) {
   const u = [];
-  for (const k of kanter) for (const h of ['V', 'H']) { const p = dagsbeste(l.filter(e => e.k === k && e.h === h)); if (p.length) { const a = p[0], b = p.at(-1); u.push({ k, h, a, b, n: p.length, pst: p.length > 1 ? (b.kg / a.kg - 1) * 100 : null }); } }
+  for (const k of kanter) for (const h of ['V', 'H']) { const q = l.filter(e => e.k === k && e.h === h), g = vanligst(q), p = dagsbeste(q.filter(e => gruppe(e) === g)); if (p.length) { const a = p[0], b = p.at(-1); u.push({ k, h, g, a, b, n: p.length, pst: p.length > 1 ? (b.kg / a.kg - 1) * 100 : null }); } }
   return u;
 }
 // Søyler per uke, eller per måned når perioden er lang. Tomme uker er med
 export function bolker(l, fra, til) {
   if (!l.length) return { enhet: 'uke', b: [] }; const mnd = (til - fra) / DAG > 7 * 54, st = mnd ? mndStart : ukeStart, b = [], ix = new Map();
   for (let t = st(fra); t <= til;) { ix.set(t, b.length); b.push({ t, V: { sett: 0, tid: 0, last: 0 }, H: { sett: 0, tid: 0, last: 0 } }); const d = new Date(t); mnd ? d.setMonth(d.getMonth() + 1) : d.setDate(d.getDate() + 7); t = d.getTime(); }
-  for (const e of l) { const q = b[ix.get(st(e.t))]?.[e.h]; if (q) { q.sett++; q.tid += e.s; q.last += e.s * e.kg; } }
+  for (const e of l) { const q = b[ix.get(st(e.t))]?.[e.h]; if (q) { q.sett++; q.tid += holdt(e); q.last += holdt(e) * e.kg; } }
   return { enhet: mnd ? 'måned' : 'uke', b };
 }

@@ -38,7 +38,7 @@ label.kryss { display: flex; gap: 12px; align-items: center; min-height: 44px; c
 
 /* Ramme */
 #app { padding-bottom: calc(62px + var(--bunn)); }
-.faner { position: fixed; inset: auto 0 0; z-index: 8; height: calc(62px + var(--bunn)); padding: 0 8px var(--bunn); background: var(--flate); border-top: 1px solid var(--linje); display: grid; grid-template-columns: repeat(4, 1fr); }
+.faner { position: fixed; inset: auto 0 0; z-index: 8; height: calc(62px + var(--bunn)); padding: 0 8px var(--bunn); background: var(--flate); border-top: 1px solid var(--linje); display: grid; grid-template-columns: repeat(5, 1fr); }
 .faner button { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 500; color: var(--dempet); position: relative; transition: color .15s; }
 .faner svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .faner [aria-selected="true"] { color: var(--blekk); font-weight: 650; }
@@ -118,7 +118,7 @@ body[data-h="H"] .hender::before { transform: translateX(100%); }
 .tilbake { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; margin: -14px 0 8px; } .tilbake svg { stroke: currentColor; }
 .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 6px; } .sum div { background: var(--felt); border-radius: 16px; padding: 12px 14px; font-size: 14px; color: var(--dempet); } .sum b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -.035em; line-height: 1.2; color: var(--blekk); }
 .oktkant { padding-top: 26px; } .oktkant .kol { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 6px; } .kol > div > p { font-size: 15px; color: var(--dempet); }
-.kol button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 46px; border-bottom: 1px solid var(--linje); } .kol button b { font-weight: 600; } .kol em { font-style: normal; font-weight: 600; font-size: 14px; color: var(--f); margin-left: 7px; } .kol .diff { padding-top: 7px; }
+.kol button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 46px; border-bottom: 1px solid var(--linje); } .kol button b { font-weight: 600; } .kol em { font-style: normal; font-weight: 600; font-size: 14px; color: var(--f); margin-left: 7px; } .kol .diff { padding-top: 7px; } .kol button { text-align: left; } .kol button small { display: block; font-size: 13px; color: var(--dempet); line-height: 1.2; }
 .tre { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 10px; }
 #seOkt { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; margin-top: 8px; font-size: 18px; font-weight: 650; } #seOkt span { font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 #v-fremgang .kanter { margin: 14px -20px 0; }
@@ -144,6 +144,37 @@ body[data-h="H"] .hender::before { transform: translateX(100%); }
 .bal span { position: absolute; top: 2px; font-size: 14px; font-weight: 600; white-space: nowrap; } .balhode { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 0 12px; font-size: 14px; padding: 10px 0 4px; } .balhode span:last-child { text-align: right; }
 #kal svg { display: block; width: 100%; height: auto; margin-top: 14px; } #kal text { font: 400 9px "Schibsted Grotesk", sans-serif; fill: var(--dempet); } #kal rect[data-d] { cursor: pointer; }
 .rekrad { display: grid; grid-template-columns: 1fr auto 68px; gap: 12px; align-items: center; width: 100%; min-height: 52px; text-align: left; border-bottom: 1px solid var(--linje); } .rekrad b { text-align: right; font-weight: 600; } .rekrad small { display: block; color: var(--dempet); font-size: 14px; padding-left: 19px; }
+
+/* Program og Lær */
+.lkort, .fortsett { display: grid; grid-template-columns: 1fr 9px; gap: 16px; align-items: center; width: 100%; min-height: 72px; padding: 12px 0; text-align: left; border-bottom: 1px solid var(--linje); }
+.lkort strong, .fortsett strong { display: block; font-weight: 600; font-size: 17px; } .lkort small, .fortsett small { display: block; font-size: 15px; color: var(--dempet); }
+.lkort > svg, .fortsett > svg { width: 9px; fill: none; stroke: #8b9396; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fortsett { background: var(--felt); border: 0; border-radius: 16px; padding: 12px 18px; margin-bottom: 12px; }
+.neste { display: grid; gap: 3px; width: 100%; text-align: left; background: var(--blekk); color: #fff; border-radius: 22px; padding: 22px 20px 18px; } .neste strong { font-size: 30px; font-weight: 650; letter-spacing: -.03em; line-height: 1.15; } .neste small { font-size: 14px; color: #b9c0c3; } .neste > span:not(.prikker) { font-size: 16px; }
+.prikker { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 18px 0 6px; } .prikker i { height: 6px; border-radius: 3px; background: #454e53; } .prikker .gjort { background: #fff; }
+.ingress { font-size: 18px; margin-top: 10px; } .fakta { margin: 20px 0 6px; } .fakta div { padding: 12px 0; border-top: 1px solid var(--linje); } .fakta dt { font-size: 14px; color: var(--dempet); } .fakta dd { margin: 2px 0 0; }
+.exrad { background: var(--felt); border-radius: 18px; padding: 12px 14px 14px; margin-top: 12px; } .exh { display: flex; gap: 14px; align-items: center; } .exh select { border: 0; font-weight: 600; font-size: 17px; height: 44px; padding: 0 20px 0 0; -webkit-appearance: none; appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235f676b' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right center/11px; } .exh button { margin-left: auto; height: 44px; color: var(--dempet); text-decoration: underline; text-underline-offset: 3px; font-size: 15px; }
+.exv { display: grid; gap: 8px; } .stepp { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; background: #fff; border-radius: 14px; } .stepp button { height: 50px; font-size: 24px; } .stepp b { font-size: 20px; font-weight: 650; }
+.exrad .smaa { margin-top: 12px; } .startrad { position: sticky; bottom: calc(62px + var(--bunn)); padding: 14px 0 12px; background: linear-gradient(transparent, #fff 14px); } .startrad .knapp { width: 100%; min-height: 58px; font-size: 18px; border-radius: 16px; }
+.pleie { list-style: none; padding: 0; margin: 14px 0 0; } .pleie li { padding: 16px 0; border-bottom: 1px solid var(--linje); } .pleie strong { font-size: 18px; font-weight: 600; } .pleie small { font-size: 15px; color: var(--dempet); }
+.lfig { margin: 20px 0 22px; background: var(--felt); border-radius: 20px; padding: 20px 18px 16px; } .lfig svg { display: block; width: 100%; height: auto; max-height: 340px; } .lfig text { font: 400 13px "Schibsted Grotesk", sans-serif; fill: var(--blekk); } .lfig text[font-weight] { font-weight: 600; } .lfig figcaption { font-size: 14px; color: var(--dempet); margin-top: 12px; } .lfig .pille button { background: #fff; } .lfig .pille [aria-pressed="true"] { background: var(--blekk); } #gfig { margin-top: 14px; border-radius: 12px; overflow: hidden; }
+.ltekst { font-size: 17.5px; line-height: 1.6; max-width: 62ch; margin-bottom: 14px; } .husk { font-size: 19px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; padding: 18px 0 22px; border-top: 2px solid var(--blekk); margin: 24px 0 10px; }
+.skyver { display: grid; gap: 6px; font-size: 15px; font-weight: 500; margin-top: 12px; } .skyver input { width: 100%; height: 36px; accent-color: var(--blekk); }
+.sml { width: 100%; border-collapse: collapse; font-size: 15px; } .sml th { text-align: left; font-weight: 600; } .sml th, .sml td { padding: 10px 8px 10px 0; vertical-align: top; border-bottom: 1px solid #dfe3e1; } .sml tr:last-child > * { border: 0; }
+
+/* Live */
+.laast { overflow: hidden; }
+#live { --paa: #fff; position: fixed; inset: 0; z-index: 20; background: var(--studio); color: var(--blekk); display: grid; grid-template-rows: auto 1fr; padding: env(safe-area-inset-top) 0 0; transition: background .18s; user-select: none; -webkit-user-select: none; } #live.paa { background: var(--hand); color: #fff; }
+.ltopp { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 0 20px; } .ltopp button { width: 48px; height: 48px; display: grid; place-items: center; } .ltopp svg { width: 20px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#liveI, #liveFerdig { display: grid; min-height: 0; max-width: 620px; width: 100%; margin: 0 auto; } #liveI { grid-template-rows: auto 1fr auto; } #liveFerdig { grid-template-rows: 1fr auto; overflow-y: auto; } #ferdigI { padding: 24px 20px; }
+#liveStrek { display: flex; gap: 3px; padding: 4px 20px 0; } #liveStrek i { flex: 1; height: 5px; border-radius: 3px; background: currentColor; opacity: .16; } #liveStrek .varm { flex: .5; } #liveStrek .gjort { opacity: 1; } #liveStrek .naa { opacity: .55; }
+.lmidt { display: grid; align-content: center; justify-items: center; text-align: center; padding: 0 20px; min-height: 0; } #liveBlokk { width: 100%; pointer-events: none; } #liveBlokk #blokk { height: clamp(130px, 27dvh, 280px); min-height: 0; }
+#liveHva { font-size: 24px; font-weight: 650; letter-spacing: -.02em; } #liveTid { font-size: clamp(72px, 13dvh, 120px); font-weight: 600; line-height: 1; letter-spacing: -.05em; } #liveTid.stor { font-size: min(56vw, 40dvh); line-height: .95; margin: 10px 0; }
+.lfyll { width: min(260px, 70%); height: 5px; border-radius: 3px; background: rgba(20,24,26,.12); margin: 8px 0; overflow: hidden; } .paa .lfyll { background: rgba(255,255,255,.28); } .lfyll i { display: block; height: 100%; background: currentColor; transform-origin: left; } #liveJust button { height: 44px; padding: 0 16px; font-weight: 500; }
+#liveDet { line-height: 1.35; margin-top: 6px; } #liveDet strong { display: block; font-size: 19px; font-weight: 650; }
+#liveVekt { display: grid; grid-template-columns: 56px auto 56px; gap: 10px; align-items: center; margin-top: 10px; } #liveVekt button { width: 52px; height: 52px; border-radius: 50%; background: #fff; font-size: 26px; } #liveVekt b { font-size: 34px; font-weight: 650; letter-spacing: -.03em; }
+.lknapp { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1.7fr; gap: 10px; padding: 12px 20px calc(20px + var(--bunn)); } .lknapp button { min-height: 62px; border-radius: 18px; font-weight: 650; font-size: 18px; background: #fff; color: var(--blekk); } .lknapp button:last-child { background: var(--hand); color: #fff; } #live.paa .lknapp { grid-template-columns: 1fr; } #live.paa .lknapp button:last-child { background: #fff; color: var(--blekk); min-height: 84px; } #liveFerdig .lknapp button:last-child { background: var(--blekk); }
+#liveFerdig .sum div { background: #fff; } .opps { list-style: none; padding: 0; } .opps li { padding: 14px 0; border-bottom: 1px solid #d5d9d6; } .opps strong { font-weight: 600; } .opps span { display: block; font-size: 15px; margin-top: 5px; }
 
 /* Mer */
 .kort { border-bottom: 1px solid var(--linje); padding: 22px 0; display: grid; gap: 12px; justify-items: start; }
@@ -183,7 +214,7 @@ dialog form { display: grid; gap: 16px; }
 
 @media (min-width: 900px) {
   #app { padding: 0 0 0 92px; }
-  .faner { inset: 0 auto 0 0; width: 92px; height: auto; padding: 24px 0; border: 0; border-right: 1px solid var(--linje); grid-template: repeat(4, 76px) / 1fr; }
+  .faner { inset: 0 auto 0 0; width: 92px; height: auto; padding: 24px 0; border: 0; border-right: 1px solid var(--linje); grid-template: repeat(5, 76px) / 1fr; }
   #v-tren { display: grid; grid-template-columns: 1.2fr 1fr; height: 100vh; }
   .studio { height: 100vh; padding: 0; } #blokk { height: 100%; } #merke { left: 40px; top: 36px; } #merke strong { font-size: 46px; } #snu { right: 28px; top: 28px; }
   #demo { position: absolute; z-index: 9; bottom: 0; left: 92px; right: 45%; }
