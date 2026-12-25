@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grep</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Logg for fingerstyrke per kant og hånd, med tidtaker og grafer.">
+<meta name="theme-color" content="#eceeec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grep">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-h="V">
+<div id="port" hidden>
+  <div class="bilde"><svg viewBox="0 0 120 132" aria-hidden="true"><path d="M14 36C30 14 46 4 58 4s28 12 48 32" fill="none" stroke="#14181a" stroke-width="4"/><rect x="8" y="34" width="104" height="94" rx="11" fill="#dcb795"/><rect x="21" y="49" width="78" height="20" rx="10" fill="#b48a66"/><rect x="21" y="83" width="78" height="32" rx="7" fill="#b48a66"/><path d="M21 102h78v6a7 7 0 0 1-7 7H28a7 7 0 0 1-7-7z" fill="#2f3b45"/><path d="M21 95h78v7H21z" fill="#87919a"/></svg></div>
+  <form id="portskjema"><h2 id="portT"></h2><p id="portX" class="stille"></p>
+    <input type="text" name="username" autocomplete="username" value="Grep" hidden>
+    <label class="felt">Passord<input id="pw" type="password" required></label>
+    <label class="felt" id="pw2L">Gjenta passordet<input id="pw2" type="password" autocomplete="new-password"></label>
+    <label class="kryss"><input type="checkbox" id="husk"><span>Hold meg innlogget på denne enheten</span></label>
+    <p id="portF" class="feil" role="alert" hidden></p><button class="knapp" id="portK"></button></form>
+</div>
+
+<div id="app" hidden>
+  <p id="demo" hidden>Forhåndsvisning med eksempeltall. Ingenting lagres.</p>
+  <main>
+    <div id="v-tren">
+      <div class="studio">
+        <canvas id="blokk" role="img" aria-label="3D-modell av treningsblokka. Dra for å snu, trykk på en kant for å velge. Kantene kan også velges med knappene under."></canvas>
+        <svg id="viser" aria-hidden="true"><path/><circle r="4.5"/></svg>
+        <div id="merke"><strong></strong><span id="kanttype"></span></div>
+        <button id="snu" aria-label="Snu blokka"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4l1.7-2M20 20v-5h-5"/></svg></button>
+      </div>
+      <div class="ark">
+        <div class="kanter" id="kanter" role="group" aria-label="Kant"></div>
+        <div class="inn">
+          <div class="hender" id="hender" role="group" aria-label="Hånd"><button data-h="V">Venstre<small></small></button><button data-h="H">Høyre<small></small></button></div>
+          <div class="tall"><button id="minus" aria-label="0,5 kg mindre"><svg viewBox="0 0 18 18"><path d="M2 9h14"/></svg></button><label><input id="kg" inputmode="decimal" autocomplete="off" aria-label="Vekt i kilo">kg</label><button id="pluss" aria-label="0,5 kg mer"><svg viewBox="0 0 18 18"><path d="M2 9h14M9 2v14"/></svg></button></div>
+          <div class="linjal"><div id="linjal" tabindex="-1" aria-hidden="true"><div id="skala"></div></div></div>
+          <button id="oppsett"><span></span><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button>
+        </div>
+        <div class="inn idag"><div id="idag"></div></div>
+        <div class="handling"><div>
+          <div id="pause" hidden><i></i><b role="timer"></b><span></span><button data-s="-15" aria-label="15 sekunder kortere pause">−15</button><button data-s="15" aria-label="15 sekunder lengre pause">+15</button><button data-s="0">Hopp over</button></div>
+          <button id="start"></button><button id="hak" aria-label="Logg settet uten tidtaker"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        </div></div>
+      </div>
+    </div>
+    <div id="v-fremgang" class="side" hidden>
+      <h2 id="overskrift"></h2>
+      <div class="kanter" id="kanter2" role="group" aria-label="Kant i grafen"></div>
+      <div id="grafboks"><div class="fremgang" id="fremgang"></div><svg id="graf" role="img" aria-label="Tyngste sett per dag for hver hånd"></svg><p id="grafinfo" class="stille" aria-live="polite"></p></div>
+      <div class="tom" id="grafTom"><p id="tomtekst"></p><button class="knapp" id="tilTren">Gå til trening</button></div>
+      <div class="rek"><h3>Rekorder</h3><p class="stille">Tyngste sett på minst 5 sekunder.</p><div id="profil"></div></div>
+    </div>
+    <div id="v-logg" class="side" hidden><h2>Logg</h2><div id="liste"></div><button id="mer" class="lenke" hidden>Vis flere dager</button></div>
+    <div id="v-mer" class="side" hidden>
+      <h2>Mer</h2>
+      <div class="kort"><h3>Synk med GitHub</h3><p id="synkstatus" role="status"></p>
+        <form id="tokenskjema"><label class="felt">GitHub-token<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label><div class="to"><button class="knapp">Lagre token</button><button type="button" class="knapp lys" id="synkNaa">Synk nå</button></div></form>
+        <details><summary>Slik lager du tokenet</summary><ol><li>Åpne GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens.</li><li>Velg bare repoet <b class="repo"></b>.</li><li>Under Permissions gir du Contents: Read and write. Ikke noe annet.</li><li>Lim tokenet inn her. Det lagres kryptert på enheten.</li></ol></details></div>
+      <div class="kort"><h3>Denne enheten</h3><label class="kryss"><input type="checkbox" id="husk2"><span>Hold meg innlogget</span></label><p class="stille" id="husktekst"></p><button class="knapp lys" id="laasNaa">Lås nå</button></div>
+      <div class="kort"><h3>Bilder av blokka</h3><p class="stille" id="bildetekst"></p><form id="bildeskjema"><label class="felt">Bildenøkkel<input id="bnokkel" type="password" autocomplete="off"></label><button class="knapp lys">Vis bildene</button></form></div>
+      <div class="kort"><h3>Bytt passord</h3><form id="byttskjema"><label class="felt">Nåværende passord<input id="g" type="password" autocomplete="current-password" required></label><label class="felt">Nytt passord<input id="n1" type="password" autocomplete="new-password" required></label><label class="felt">Gjenta det nye<input id="n2" type="password" autocomplete="new-password" required></label><button class="knapp lys">Bytt passord</button></form></div>
+      <div class="kort"><h3>Kopi av loggen</h3><p class="stille">Kopien er ukryptert tekst. Lim den inn i feltet for å hente sett tilbake.</p><label class="felt">Logg som tekst<textarea id="dtxt" spellcheck="false"></textarea></label><div class="to" style="width:100%"><button class="knapp lys" id="kopier">Kopier loggen</button><button class="knapp lys" id="hent">Hent inn</button></div></div>
+      <p class="stille" style="padding-top:22px">Varm opp fingrene før du løfter tungt, og stopp hvis det gjør vondt.</p>
+    </div>
+  </main>
+  <nav class="faner" role="tablist" aria-label="Sider">
+    <button role="tab" data-v="tren"><svg viewBox="0 0 24 24"><path d="M6 8c2-3 4-4.5 6-4.5S16 5 18 8"/><rect x="4" y="8" width="16" height="12.5" rx="2.5"/><path d="M8 12h8M8 16.5h8"/></svg>Tren</button>
+    <button role="tab" data-v="fremgang"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg>Fremgang</button>
+    <button role="tab" data-v="logg"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Logg</button>
+    <button role="tab" data-v="mer"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg>Mer<i id="varsel" hidden></i></button>
+  </nav>
+</div>
+
+<div id="heng" hidden role="dialog" aria-modal="true" aria-label="Tidtaker"><div class="lag"><p></p><div role="timer"></div></div><div class="lag" id="farget" aria-hidden="true"><p></p><div></div></div><div class="hk"><button id="avbryt">Avbryt</button><button id="slapp">Jeg slapp</button></div></div>
+<div id="toast" role="status" hidden><span></span><button>Angre</button></div>
+
+<dialog id="oppsettD" aria-labelledby="oT"><form method="dialog"><h3 id="oT">Oppsett</h3>
+  <div class="pille"><span>Utstyr</span><div id="utstyr" role="group" aria-label="Utstyr"><button type="button" data-r="1">Skiver</button><button type="button" data-r="2">2:1</button><button type="button" data-r="3">3:1</button><button type="button" data-r="4">4:1</button></div></div>
+  <p class="stille" id="regnestykke"></p>
+  <div class="pille"><span>Hold i sekunder</span><div id="sek" role="group" aria-label="Hold i sekunder"><button type="button" data-s="5">5</button><button type="button" data-s="7">7</button><button type="button" data-s="10">10</button><button type="button" data-s="15">15</button><button type="button" data-s="20">20</button><button type="button" data-s="30">30</button></div></div>
+  <div class="pille"><span>Pause i minutter</span><div id="pau" role="group" aria-label="Pause i minutter"><button type="button" data-p="0">Ingen</button><button type="button" data-p="60">1</button><button type="button" data-p="120">2</button><button type="button" data-p="180">3</button><button type="button" data-p="300">5</button></div></div>
+  <button class="knapp">Ferdig</button></form></dialog>
+<dialog id="rediger" aria-labelledby="redT"><form id="redskjema"><h3 id="redT">Endre sett</h3>
+  <label class="felt">Kant<select id="rk"></select></label>
+  <div class="to"><label class="felt">Hånd<select id="rh"><option value="V">Venstre</option><option value="H">Høyre</option></select></label><label class="felt">Dato<input id="rd" type="date" required></label></div>
+  <div class="to"><label class="felt">Kilo i fingrene<input id="rkg" inputmode="decimal" required></label><label class="felt">Sekunder<input id="rs" inputmode="decimal" required></label></div>
+  <p id="redF" class="feil" role="alert" hidden></p>
+  <button class="knapp">Lagre</button><div class="to"><button type="button" class="knapp lys" id="lukkRed">Avbryt</button><button type="button" class="knapp fare" id="slett">Slett settet</button></div></form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
