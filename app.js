@@ -397,7 +397,7 @@ $('portskjema').onsubmit = async e => {
 async function inn() {
   $('port').hidden = true; $('app').hidden = false; $('pw').value = $('pw2').value = ''; const g = lager.data.valg || {};
   if (kant(g.k)) v.k = g.k; if (HAND[g.h]) v.h = g.h; if ([1, 2, 3, 4].includes(g.r)) v.r = g.r; if (g.s > 0 && g.s <= 60) v.s = g.s; if (g.p >= 0 && g.p <= 600) v.p = g.p; if (g.vis > 0) v.vis = klem(+g.vis, .5, MAKS); v.live = g.live && OKTER.some(o => o.id === g.live.id) ? g.live : null;
-  hentSett(); if (DEMO || !g.vis) husk(); visSide(); aktiv();
+  hentSett(); if (DEMO || !g.vis) husk(); visSide(); aktiv(); if (!DEMO) meldOppdatert();
   const k = lenkenokkel || lager.data.bilder; lenkenokkel = null;
   try { if (k) try { await brukBilder(k); return; } catch (e) { console.warn('Bildene kunne ikke åpnes', e); } const mappe = meta('grep-bildemappe'); if (!blokk) await lag3D(mappe && (f => mappe + f)); } catch (e) { console.warn('3D er ikke tilgjengelig', e); $('blokk').style.visibility = 'hidden'; }
 }
@@ -423,7 +423,9 @@ aapne();
 
 /* ---------- Oppdatering ---------- */
 // Ikonet på hjemskjermen hentes ofte fram fra minnet uten å lastes på nytt. Derfor spør appen selv etter ny versjon
-const VERSJON = 9; $('versjon').textContent = `Versjon ${VERSJON}`;
+const VERSJON = 10, DATO = '25. desember 2026'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
+// Sier fra én gang etter en oppdatering
+function meldOppdatert() { try { const f = localStorage.getItem('grep.versjon'); localStorage.setItem('grep.versjon', VERSJON); if (f !== String(VERSJON) && (f || Object.keys(lager.data.sett).length)) toast(`Oppdatert til versjon ${VERSJON}.`); } catch {} }
 let reg = null, nyKlar = false, forste = false; // forste: første installasjon er ferdig
 const opptatt = () => heng || pause || program.aktiv() || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
 async function lastNy() { try { if (lager.data) await lager.lagreLokalt(); } catch {} location.reload(); }

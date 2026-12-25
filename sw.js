@@ -1,6 +1,6 @@
 // Hver versjon lagres samlet på enheten, så filene alltid passer sammen og appen åpner uten nett.
 // Øk VERSJON her og i app.js ved hver endring. Da oppdager appen at det finnes noe nytt.
-const VERSJON = 9, NAVN = 'grep-' + VERSJON, BILDER = 'grepbilder';
+const VERSJON = 10, NAVN = 'grep-' + VERSJON, BILDER = 'grepbilder';
 const FILER = ['./', 'style.css', 'app.js', 'lager.js', 'statistikk.js', 'program.js', 'live.js', 'laer.js', 'blokk.js', 'materialer/foran.webp', 'materialer/bak.webp', 'materialer/side.webp', 'materialer/tre.webp', 'materialer/tau.webp', 'materialer/stein.webp', 'manifest.webmanifest', 'ikon-192.png', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'fonts/schibsted-grotesk-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAVN).then(c => c.addAll(FILER.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('grep-') && n !== NAVN).map(n => caches.delete(n)))).then(() => self.clients.claim())));
