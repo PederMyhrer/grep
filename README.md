@@ -19,6 +19,7 @@ Uten token kan du fortsatt logge, men settene blir liggende på enheten til toke
 |---|---|
 | `index.html`, `style.css` | Siden og utseendet |
 | `app.js` | Skjermbilder, logging, tidtaker og grafer |
+| `statistikk.js` | Regnestykkene bak Fremgang |
 | `lager.js` | Kryptering, lagring og synk |
 | `blokk.js` | 3D-modellen av blokka |
 | `materialer/` | Egenlagde overflater som modellen bruker til vanlig |
@@ -30,6 +31,9 @@ Uten token kan du fortsatt logge, men settene blir liggende på enheten til toke
 - **Trinse:** `kilo i fingrene = kilo på apparatet / utveksling`. 40 kg på en 2:1-trinse logges som 20 kg.
 - **Rekord:** tyngste sett på minst 5 sekunder, per kant og hånd. Kortere sett lagres, men teller ikke.
 - **Grafen:** tyngste sett per dag.
+- **Trend:** rett linje (minste kvadrater) gjennom tyngste sett per dag, i kg per 30 dager med 95 % usikkerhet. Krever minst fire treningsdager over minst to uker.
+- **Samlet endring:** snittet av prosentvis endring fra første til siste treningsdag i perioden, der hver kant og hånd teller likt.
+- **Belastning:** kilo ganger sekunder, summert.
 - **Økt:** alle sett med samme dato. Under Økter kan du åpne en økt, legge til sett i etterkant, flytte den til en annen dato eller slette den.
 
 ## Sikkerhet

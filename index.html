@@ -52,11 +52,27 @@
       </div>
     </div>
     <div id="v-fremgang" class="side" hidden>
-      <h2 id="overskrift"></h2>
-      <div class="kanter" id="kanter2" role="group" aria-label="Kant i grafen"></div>
-      <div id="grafboks"><div class="fremgang" id="fremgang"></div><svg id="graf" role="img" aria-label="Tyngste sett per dag for hver hånd"></svg><p id="grafinfo" class="stille" aria-live="polite"></p></div>
+      <div class="pille" style="margin-bottom:22px"><div id="periode" role="group" aria-label="Periode"><button data-d="28">4 uker</button><button data-d="91">3 mnd</button><button data-d="365">1 år</button><button data-d="0">Alt</button></div></div>
+      <h2 id="overskrift"></h2><p id="ingress" class="stille"></p>
       <div class="tom" id="grafTom"><p id="tomtekst"></p><button class="knapp" id="tilTren">Gå til trening</button></div>
-      <div class="rek"><h3>Rekorder</h3><p class="stille">Tyngste sett på minst 5 sekunder.</p><div id="profil"></div></div>
+      <div id="dash">
+        <div class="nokkel" id="nokkel"></div>
+        <section class="del"><h3>Endring per kant</h3><p class="stille">Fra første til siste treningsdag i perioden. Trykk på en kant for å se kurven.</p><div id="endring"></div></section>
+        <section class="del" id="kantdel"><h3 id="kantT"></h3>
+          <div class="kanter" id="kanter2" role="group" aria-label="Kant i grafen"></div>
+          <div id="grafboks"><div class="fremgang" id="fremgang"></div>
+            <label class="valgrad">Holdetid<select id="holdvalg"></select></label>
+            <svg id="graf" role="img" aria-label="Tyngste sett per dag for hver hånd, med trendlinje"></svg><p id="grafinfo" class="info" aria-live="polite"></p></div>
+          <p id="kantTom" class="stille" style="padding-top:16px"></p></section>
+        <section class="del"><h3 id="volT">Volum</h3>
+          <div class="pille" style="margin:12px 0 14px"><div id="maal" role="group" aria-label="Mål på volum"><button data-m="sett">Sett</button><button data-m="tid">Holdetid</button><button data-m="last">Belastning</button></div></div>
+          <p class="forklar"><span class="V prikk">Venstre</span><span class="H prikk">Høyre</span></p><svg id="vol" role="img" aria-label="Volum over tid, delt på venstre og høyre hånd"></svg><p id="volinfo" class="info" aria-live="polite"></p></section>
+        <section class="del"><h3>Venstre mot høyre</h3><p class="stille">Hvor mye mer den sterkeste hånda har holdt på sitt beste i perioden.</p><div id="balanse"></div></section>
+        <section class="del"><h3>Treningsdager</h3><p class="stille" id="kalT"></p><div id="kal"></div><p id="kalinfo" class="info" aria-live="polite"></p></section>
+        <section class="del"><h3>Siste rekorder</h3><div id="reklist"></div></section>
+        <button class="knapp lys" id="csv" style="margin-top:34px;width:100%">Last ned alle sett som CSV</button>
+        <p class="stille smaa">Bare sett på minst 5 sekunder teller som styrke. Volum teller alle sett. Trenden er en rett linje gjennom tyngste sett per dag, med 95 % usikkerhet. Den vises fra fire treningsdager over minst to uker.</p>
+      </div>
     </div>
     <div id="v-logg" class="side" hidden><div class="topprad"><h2>Økter</h2><button class="knapp" id="nyOkt">Legg inn økt</button></div><div id="liste"></div><button id="mer" class="lenke" hidden>Vis flere økter</button></div>
     <div id="v-okt" class="side" hidden><button class="lenke tilbake" id="tilbake"><svg viewBox="0 0 10 16"><path d="M8 1L2 8l6 7"/></svg>Alle økter</button><h2 id="oktT"></h2><div id="oktI"></div>
