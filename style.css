@@ -59,6 +59,11 @@ label.kryss { display: flex; gap: 12px; align-items: center; min-height: 44px; c
 
 #ekte { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 22px; background: var(--blekk); color: #fff; font-weight: 600; font-size: 15px; box-shadow: 0 4px 16px rgba(20,24,26,.2); }
 
+/* Lagringsstatus */
+#lagrevarsel { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 20px; background: #ffe9b8; color: #4a3200; font-size: 15px; font-weight: 500; line-height: 1.25; text-align: left; } #lagrevarsel b { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+#sky { position: absolute; right: 56px; top: 10px; height: 48px; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #17673d; } #sky svg, #skyikon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#skykort { display: grid; grid-template-columns: 24px 1fr; gap: 14px; width: 100%; border-radius: 16px; padding: 16px; background: #ffe9b8; color: #4a3200; } #skykort.ok { background: #e0f3e7; color: #114f2e; } #skykort strong { font-weight: 650; font-size: 17px; } #skykort p { font-size: 15px; }
+
 /* Tren: panelet */
 .ark { background: var(--flate); border-radius: 22px 22px 0 0; margin-top: -22px; position: relative; padding: 14px 0 12px; }
 .kanter { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 20px; scroll-padding: 0 60px; }
@@ -208,7 +213,7 @@ dialog form { display: grid; gap: 16px; }
 
 /* Lave skjermer, som Safari med adresselinje: alt til og med oppsettet skal synes over Start */
 @media (max-width: 899px) and (max-height: 740px) {
-  #blokk { height: clamp(165px, 32dvh, 225px); } .ark { padding-top: 10px; } .hender { margin-top: 8px; } .hender button { height: 48px; }
+  #blokk { height: clamp(165px, 32dvh, 225px); } .medvarsel #blokk { height: clamp(150px, 25dvh, 180px); } .ark { padding-top: 10px; } .hender { margin-top: 8px; } .hender button { height: 48px; }
   .tall { margin-top: 4px; } .tall button { width: 48px; height: 48px; } .tall input { font-size: 62px; height: 62px; } #linjal { height: 48px; }
 }
 

@@ -27,6 +27,7 @@
 
 <div id="app" hidden>
   <p id="demo" hidden>Forhåndsvisning med eksempeltall. Ingenting lagres.</p>
+  <button id="lagrevarsel" hidden><span></span><b>Fiks</b></button>
   <main>
     <div id="v-tren">
       <div class="studio">
@@ -34,6 +35,7 @@
         <svg id="viser" aria-hidden="true"><path/><circle r="4.5"/></svg>
         <div id="merke"><strong></strong><span id="kanttype"></span></div>
         <button id="ekte" hidden>Vis logo og ekte treverk</button>
+        <button id="sky" hidden></button>
         <button id="snu" aria-label="Snu blokka"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4l1.7-2M20 20v-5h-5"/></svg></button>
       </div>
       <div class="ark">
@@ -83,7 +85,7 @@
       <div class="to" style="margin-top:28px"><button class="knapp" id="oktLeggTil">Legg til sett</button><button class="knapp lys" id="oktDato">Endre dato</button></div><button class="lenke" id="oktSlett" style="color:#a5122c;margin-top:8px">Slett økta</button></div>
     <div id="v-mer" class="side" hidden>
       <h2>Mer</h2>
-      <div class="kort"><h3>Synk med GitHub</h3><p id="synkstatus" role="status"></p>
+      <div class="kort"><h3>Lagring i GitHub</h3><div id="skykort" role="status"><span id="skyikon" aria-hidden="true"></span><div><strong id="synktittel"></strong><p id="synkstatus"></p></div></div><p class="stille smaa" id="synkmer" style="margin:0"></p>
         <form id="tokenskjema"><label class="felt">GitHub-token<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label><div class="to"><button class="knapp">Lagre token</button><button type="button" class="knapp lys" id="synkNaa">Synk nå</button></div></form>
         <details><summary>Slik lager du tokenet</summary><ol><li>Åpne GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens.</li><li>Velg bare repoet <b class="repo"></b>.</li><li>Under Permissions gir du Contents: Read and write. Ikke noe annet.</li><li>Lim tokenet inn her. Det lagres kryptert på enheten.</li></ol></details></div>
       <div class="kort"><h3>Denne enheten</h3><label class="kryss"><input type="checkbox" id="husk2"><span>Hold meg innlogget</span></label><p class="stille" id="husktekst"></p><button class="knapp lys" id="laasNaa">Lås nå</button></div>

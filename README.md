@@ -44,6 +44,7 @@ Uten token kan du fortsatt logge, men settene blir liggende på enheten til toke
 - Ingenting av loggen lagres ukryptert, heller ikke i nettleseren. Tokenet lagres også kryptert.
 - Styrken avhenger av passordet. Et kort eller vanlig passord kan gjettes av den som laster ned filen.
 - Siden låser seg etter 15 minutter uten bruk. Velger du «Hold meg innlogget», lagres en nøkkel i nettleseren som ikke kan leses ut, men alle som kan åpne enheten kan da se loggen.
+- Appen viser alltid om settene er bekreftet lagret i repoet, eller bare ligger på enheten. Safari og ikonet på hjemskjermen har hver sin lagring, så tokenet må legges inn begge steder.
 - Føres det på to enheter samtidig, slås loggene sammen automatisk. Nyeste versjon av hvert sett vinner.
 - Tidspunkt og antall lagringer er synlig i git-historikken.
 

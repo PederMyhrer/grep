@@ -30,68 +30,84 @@ const LS = { les(k) { try { return JSON.parse(localStorage.getItem('grep.' + k))
 // «Husk på denne enheten» lagrer en nøkkel som ikke kan hentes ut igjen, aldri passordet
 const idb = (modus, f) => new Promise((ja, nei) => { const r = indexedDB.open('grep', 1); r.onupgradeneeded = () => r.result.createObjectStore('nokkel'); r.onerror = () => nei(r.error); r.onsuccess = () => { const t = r.result.transaction('nokkel', modus), q = f(t.objectStore('nokkel')); t.oncomplete = () => { r.result.close(); ja(q.result); }; t.onerror = () => nei(t.error); }; });
 
+// Én om gangen på tvers av faner, der nettleseren støtter det
+const medLaas = f => navigator.locks ? navigator.locks.request('grep-hvelv', f) : f();
+const delOpp = o => { const { _m, ...d } = o; return [{ ...tom(), ...d }, _m || {}]; };
+
 export class Lager {
-  data = null; n = null; token = null; sha = null; endret = false; versjon = 0; husket = false; status = '';
-  constructor({ eier, repo, vedStatus, vedData }) { Object.assign(this, { eier, repo, vedStatus, vedData }); }
-  si(kode, tekst) { this.status = kode; this.vedStatus(kode, tekst); }
+  data = null; n = null; token = null; sha = null; sist = 0; fjernt = {}; utloper = null; iv = null; endret = false; versjon = 0; husket = false; status = '';
+  constructor({ eier, repo, vedStatus, vedData }) { Object.assign(this, { eier, repo, vedStatus, vedData }); addEventListener('storage', e => { if (e.key === 'grep.hvelv' && this.n) this.lagreLokalt(); }); }
+  // Sett som ikke er bekreftet lagret i repoet
+  get usendt() { return this.data ? Object.values(this.data.sett).filter(e => this.fjernt[e.id] !== e.m).length : 0; }
+  si(kode, tekst) { this.status = kode; this.tekst = tekst; this.vedStatus(kode, tekst); }
 
   // Gir 'ny', 'laast' eller 'aapen'
   async start() {
     this.lokal = LS.les('hvelv'); if (!erHvelv(this.lokal)) this.lokal = null;
     if (!this.lokal) this.fjern = await this.hentSiden(); else this.fjern = null;
-    try { const h = this.lokal && await idb('readonly', s => s.get('n')); if (h?.key && h.salt === this.lokal.salt) { this.data = await aapne(h, this.lokal); this.n = h; this.husket = true; await this.klar(); return 'aapen'; } } catch { /* spør om passordet */ }
+    try { const h = this.lokal && await idb('readonly', s => s.get('n')); if (h?.key && h.salt === this.lokal.salt) { this.taInn(await aapne(h, this.lokal)); this.n = h; this.husket = true; await this.klar(); return 'aapen'; } } catch { /* spør om passordet */ }
     if (this.lokal || this.fjern) return 'laast';
     return this.usikker ? 'usikker' : 'ny';
   }
+  taInn(o) { const [d, m] = delOpp(o); this.data = d; this.sha = null; this.sist = m.sist || 0; this.fjernt = m.fjernt || {}; this.endret = !!m.endret || !!LS.les('endret'); this.utloper = m.utloper || null; } // sha nullstilles, så oppstart alltid sammenligner med repoet
   async hentSiden() { // data.json slik den ligger på nettsiden
     this.usikker = false;
     try { const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' }); if (r.status === 404) return null; if (!r.ok) throw 0; const e = await r.json(); return erHvelv(e) ? e : null; } catch { this.usikker = true; return null; }
   }
   async lagNy(passord, husk) {
     const salt = b64(tilfeldig(16)); this.n = { key: await lagNokkel(passord, salt), salt, runder: RUNDER };
-    this.data = tom(); this.endret = true; LS.skriv('sha', null); await this.lagreLokalt(); await this.husk(husk); await this.klar();
+    this.data = tom(); this.endret = true; await this.lagreLokalt(true); await this.husk(husk); await this.klar();
   }
   async aapneMed(passord, husk) {
     let e = this.lokal || this.fjern;
     const prov = async h => { const n = { key: await lagNokkel(passord, h.salt, h.iter), salt: h.salt, runder: h.iter }; return [n, await aapne(n, h)]; };
-    try { [this.n, this.data] = await prov(e); }
+    let ut, bytt = !this.lokal; try { ut = await prov(e); }
     catch (feil) { // passordet kan være byttet på en annen enhet
       const f = this.lokal && (this.fjern || await this.hentSiden()); if (!f || f.salt === e.salt) throw feil;
-      [this.n, this.data] = await prov(f); LS.skriv('gammelt', this.lokal); LS.skriv('token', null); LS.skriv('endret', null);
+      ut = await prov(f); bytt = true; LS.skriv('gammelt', this.lokal); LS.skriv('token', null); LS.skriv('endret', null);
     }
-    await this.lagreLokalt(); await this.husk(husk); await this.klar();
+    this.n = ut[0]; this.taInn(ut[1]); await this.lagreLokalt(bytt); await this.husk(husk); await this.klar();
   }
   async klar() {
-    this.data = { ...tom(), ...this.data }; this.endret = this.endret || !!LS.les('endret'); this.sha = LS.les('sha');
+    LS.skriv('sha', null); LS.skriv('endret', null); try { navigator.storage?.persist?.(); } catch {}
     const t = LS.les('token'); try { this.token = t ? (await aapne(this.n, t)).token : null; } catch { this.token = null; }
     this.si(this.token ? 'venter' : 'lokal'); this.synk();
   }
   async husk(paa) { this.husket = !!paa; try { await idb('readwrite', s => paa ? s.put(this.n, 'n') : s.delete('n')); } catch { this.husket = false; } }
-  async laasIgjen() { await this.ko; clearTimeout(this.vent); await this.husk(false); this.data = this.n = this.token = null; this.lokal = LS.les('hvelv'); }
-  lagreLokalt() { return this.ko = (this.ko || Promise.resolve()).then(async () => { if (!this.n) return; const ok = LS.skriv('hvelv', await laas(this.n, this.data)); LS.skriv('endret', this.endret || null); if (!ok) this.si('feil', 'Nettleseren er full eller blokkerer lagring.'); }); }
+  async laasIgjen() { await this.ko; clearTimeout(this.vent); await this.husk(false); this.data = this.n = this.token = this.iv = null; this.fjernt = {}; this.lokal = LS.les('hvelv'); }
+  lagreLokalt(nyttHvelv = false) { return this.ko = (this.ko || Promise.resolve()).then(() => medLaas(async () => {
+    if (!this.n) return; const naa = LS.les('hvelv'); let nytt = false;
+    if (!nyttHvelv && erHvelv(naa) && naa.iv !== this.iv) { // en annen fane har skrevet siden sist: slå sammen, aldri skriv over
+      if (naa.salt !== this.n.salt) return this.si('feil', 'Passordet er byttet i en annen fane. Lås og åpne med det nye.');
+      const [d, m] = delOpp(await aapne(this.n, naa)); if (!this.n) return; const s = slaaSammen(this.data, d); nytt = !likt(s, this.data); this.data = s; this.endret ||= !!m.endret; if ((m.sist || 0) > this.sist) { this.sist = m.sist; this.fjernt = m.fjernt || {}; }
+    }
+    const e = await laas(this.n, { ...this.data, _m: { sist: this.sist, fjernt: this.fjernt, endret: this.endret, utloper: this.utloper } }); if (!this.n) return;
+    if (!LS.skriv('hvelv', e)) return this.si('feil', 'Nettleseren blokkerer lagring. Settene blir borte når du lukker.');
+    this.iv = e.iv; if (nytt) this.vedData();
+  })).catch(f => console.warn('Lokal lagring feilet', f)); }
 
   sett(e) { this.data.sett[e.id] = { ...e, m: Math.max(Date.now(), (this.data.slettet[e.id] || 0) + 1) }; delete this.data.slettet[e.id]; this.merk(); }
   slett(id) { this.data.slettet[id] = Math.max(Date.now(), (this.data.sett[id]?.m || 0)); delete this.data.sett[id]; this.merk(); }
   valg(v) { this.data.valg = v; clearTimeout(this.vv); this.vv = setTimeout(() => this.data && this.lagreLokalt(), 400); } // bare på enheten til neste synk
   merk() { this.endret = true; this.versjon++; this.lagreLokalt(); this.si(this.token ? 'venter' : 'lokal'); clearTimeout(this.vent); this.vent = setTimeout(() => this.synk(), 3000); }
-  async settToken(t) { this.token = t || null; this.sha = null; LS.skriv('sha', null); LS.skriv('token', t ? await laas(this.n, { token: t }) : null); this.si(t ? 'venter' : 'lokal'); if (t) await this.synk(); }
+  async settToken(t) { this.token = t || null; this.sha = null; LS.skriv('token', t ? await laas(this.n, { token: t }) : null); this.si(t ? 'venter' : 'lokal'); if (t) await this.synk(); }
   async byttPassord(gammelt, nytt) {
     await aapne({ key: await lagNokkel(gammelt, this.n.salt, this.n.runder) }, await laas(this.n, 1)); // kaster hvis det gamle er feil
     if (this.token) { await this.synk(); if (this.status !== 'synket') throw new Error('synk'); }
     const salt = b64(tilfeldig(16)), h = this.husket; this.n = { key: await lagNokkel(nytt, salt), salt, runder: RUNDER };
-    this.endret = true; this.versjon++; await this.lagreLokalt(); await this.husk(h); if (this.token) { LS.skriv('token', await laas(this.n, { token: this.token })); await this.synk(); }
+    this.endret = true; this.versjon++; await this.lagreLokalt(true); await this.husk(h); if (this.token) { LS.skriv('token', await laas(this.n, { token: this.token })); await this.synk(); }
   }
 
   adresse() { return `https://api.github.com/repos/${this.eier}/${this.repo}/contents/data.json`; }
   async kall(o = {}) {
     const r = await fetch(this.adresse() + (o.method ? '' : '?t=' + Date.now()), { cache: 'no-store', ...o, headers: { Authorization: 'Bearer ' + this.token, Accept: 'application/vnd.github+json' } });
-    if (r.status === 401 || r.status === 403) throw new Error('token'); return r;
+    if (r.status === 401 || r.status === 403) throw new Error('token'); const u = r.headers.get('github-authentication-token-expiration'); if (u) this.utloper = Date.parse(u.replace(' UTC', 'Z').replace(' ', 'T')) || null; return r;
   }
   synk() { if (this.gaar) { this.igjen = true; return this.gaar; } return this.gaar = this._synk().finally(() => { this.gaar = null; if (this.igjen) { this.igjen = false; if (this.endret) this.synk(); } }); }
   async _synk() {
     if (!this.data) return; clearTimeout(this.vent);
     if (!this.token) { // uten token kan vi lese, men ikke skrive
-      const e = await this.hentSiden(); if (this.data && e && e.salt === this.n.salt) try { const f = await aapne(this.n, e), s = slaaSammen(this.data, f); if (!likt(s, this.data)) { this.data = s; await this.lagreLokalt(); this.vedData(); } } catch {}
+      const e = await this.hentSiden(); if (this.data && e && e.salt === this.n.salt) try { const f = await aapne(this.n, e), s = slaaSammen(this.data, f); this.fjernt = Object.fromEntries(Object.values(f.sett || {}).map(x => [x.id, x.m])); if (!likt(s, this.data)) { this.data = s; await this.lagreLokalt(); this.vedData(); } } catch {}
       return this.data && this.si('lokal');
     }
     this.si('synker');
@@ -108,16 +124,17 @@ export class Lager {
           }
         }
         if (skriv) {
-          const v = this.versjon, p = await this.kall({ method: 'PUT', body: JSON.stringify({ message: 'Oppdater logg', content: b64(te.encode(JSON.stringify(await laas(this.n, this.data)))), ...(sha && { sha }) }) });
+          const v = this.versjon, sendt = Object.fromEntries(Object.values(this.data.sett).map(e => [e.id, e.m])), p = await this.kall({ method: 'PUT', body: JSON.stringify({ message: 'Oppdater logg', content: b64(te.encode(JSON.stringify(await laas(this.n, this.data)))), ...(sha && { sha }) }) });
           if (p.status === 409 || p.status === 422) { this.sha = null; await new Promise(f => setTimeout(f, 400 * (i + 1))); continue; }
           if (p.status === 404) throw new Error('token'); if (!p.ok) throw new Error('nett');
-          sha = (await p.json()).content.sha; if (v === this.versjon) this.endret = false; else this.igjen = true;
-        } else this.endret = false;
-        this.sha = sha; LS.skriv('sha', sha); await this.lagreLokalt(); return this.si('synket');
+          sha = (await p.json()).content.sha; this.fjernt = sendt; if (v === this.versjon) this.endret = false; else this.igjen = true;
+        } else { this.endret = false; if (sha !== this.sha) this.fjernt = Object.fromEntries(Object.values(this.data.sett).map(e => [e.id, e.m])); }
+        this.sha = sha; this.sist = Date.now(); await this.lagreLokalt(); return this.si('synket');
       }
       throw new Error('nett');
     } catch (f) {
       const m = f.message; if (!this.data) return;
+      if (!['token', 'passord', 'format'].includes(m)) this.vent = setTimeout(() => this.synk(), 60e3);
       this.si('feil', m === 'token' ? 'GitHub avviste tokenet. Legg inn et nytt.' : m === 'passord' ? 'Passordet er byttet på en annen enhet. Lås og åpne med det nye.' : m === 'format' ? 'data.json i repoet er ikke en Grep-fil.' : 'Får ikke kontakt med GitHub. Prøver igjen senere.');
     }
   }

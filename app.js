@@ -24,12 +24,23 @@ const del = location.pathname.split('/').filter(Boolean), paaGithub = location.h
 const lager = new Lager({
   eier: paaGithub ? location.hostname.split('.')[0] : 'PederMyhrer', repo: paaGithub && del[0] ? del[0] : 'grep',
   vedStatus(kode, tekst) {
-    const n = Object.keys(lager.data?.sett || {}).length;
-    $('synkstatus').textContent = tekst || { synket: `Alt er lagret, kryptert, i ${lager.eier}/${lager.repo}.`, venter: 'Endringer sendes om et øyeblikk.', synker: 'Synker nå.', lokal: `${n} sett ligger bare på denne enheten. Legg inn et token for å lagre dem i repoet.` }[kode] || '';
-    $('varsel').hidden = DEMO || !(kode === 'feil' || kode === 'lokal');
+    visLagring(kode, tekst);
   },
   vedData() { hentSett(); oppdater(); },
 });
+const SKY = i => `<svg viewBox="0 0 24 24"><path d="M7 18.5a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.500a4 4 0 0 1-.5 8z"/>${i}</svg>`.replace(/(\d\.\d+?)0+(?=\D)/g, '$1');
+// Sier alltid fra hvor settene ligger: grønt når alt er bekreftet i repoet, gult varsel ellers
+function visLagring(kode, tekst) {
+  if (!lager.data) return $('lagrevarsel').hidden = true; const n = Object.keys(lager.data.sett).length, u = lager.usendt, sett_ = x => `${x} sett`, kl = lager.sist && new Date(lager.sist).toLocaleString('nb-NO', { ...(iso(lager.sist) !== iso(Date.now()) && { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' }), dager = lager.utloper && Math.ceil((lager.utloper - Date.now()) / 864e5), snart = dager !== null && dager <= 14;
+  const uten = !lager.token, feil = kode === 'feil', ok = !uten && !feil && !u, bare = u === 1 ? '1 sett ligger bare på denne enheten' : `${u} sett ligger bare på denne enheten`;
+  $('synktittel').textContent = DEMO ? 'Av i forhåndsvisningen' : uten ? 'Token mangler på denne enheten' : feil ? 'Token er lagt inn, men lagringen feilet' : ok ? 'Token er på plass' : 'Token er på plass, sender';
+  $('synkstatus').textContent = DEMO ? 'Ingenting lagres.' : uten ? (u ? bare + '.' : 'Legg inn tokenet før du logger.') : feil ? `${tekst}${u ? ` ${bare}.` : ''}` : ok ? `Alle ${sett_(n)} er lagret i ${lager.eier}/${lager.repo}${kl ? `, sist ${kl}` : ''}.` : `${sett_(u)} er på vei til GitHub.`;
+  $('synkmer').textContent = lager.utloper && !uten ? `Tokenet utløper ${new Date(lager.utloper).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' })}.` : ''; $('skykort').className = ok ? 'ok' : ''; $('skyikon').innerHTML = SKY(ok ? '<path d="M9 14l2.200 2.200L15 12"/>' : '<path d="M12 11.500v3M12 16.500v.01"/>');
+  $('sky').hidden = DEMO || uten || feil; $('sky').innerHTML = SKY(ok ? '<path d="M9 14l2.200 2.200L15 12"/>' : '<path d="M12 16v-4.500M10 13l2-2 2 2"/>') + (ok ? 'Lagret' : 'Sender'); $('sky').setAttribute('aria-label', $('synkstatus').textContent);
+  const v_ = DEMO ? '' : uten ? (u ? bare : 'Token mangler på denne enheten') : feil ? tekst + (u ? ` ${bare}.` : '') : snart ? (dager > 0 ? `Tokenet utløper om ${dager} ${dager === 1 ? 'dag' : 'dager'}` : 'Tokenet er utløpt') : '';
+  $('lagrevarsel').hidden = !v_; $('lagrevarsel').firstElementChild.textContent = v_; $('varsel').hidden = !v_; document.body.classList.toggle('medvarsel', !!v_);
+}
+$('sky').onclick = $('lagrevarsel').onclick = () => location.hash = 'mer';
 let logg = [];
 function hentSett() { logg = Object.values(lager.data.sett).map(rens).filter(Boolean).sort((a, b) => a.t - b.t); }
 function lagre(e) { lager.sett(e); hentSett(); oppdater(); }
@@ -330,11 +341,11 @@ $('slett').onclick = () => { const g = red; $('rediger').close(); fjern(g); toas
 
 /* ---------- Mer ---------- */
 function visMer() {
-  $('token').placeholder = lager.token ? 'Tokenet er lagret. Lim inn et nytt for å bytte.' : 'github_pat_...'; $('husk2').checked = lager.husket; for (const r of alleI('.repo')) r.textContent = lager.repo;
+  visLagring(lager.status, lager.tekst); $('token').placeholder = lager.token ? 'Tokenet er lagret. Lim inn et nytt for å bytte.' : 'github_pat_...'; $('husk2').checked = lager.husket; for (const r of alleI('.repo')) r.textContent = lager.repo;
   $('husktekst').textContent = lager.husket ? 'Alle som kan åpne telefonen din kan se loggen.' : 'Appen låser seg etter 15 minutter uten bruk.';
   $('bildetekst').textContent = lager.data.bilder ? 'Modellen bruker bildene av din blokk. De ligger kryptert i repoet.' : 'Modellen bruker nøytrale materialer. Med bildenøkkelen viser den bildene av din blokk.'; $('synkNaa').disabled = !lager.token;
 }
-$('tokenskjema').onsubmit = async e => { e.preventDefault(); const t = $('token').value.trim(); if (!t) return $('token').focus(); $('token').value = ''; if (DEMO) return; await lager.settToken(t); visMer(); };
+$('tokenskjema').onsubmit = async e => { e.preventDefault(); const t = $('token').value.trim(); if (!t) return $('token').focus(); $('token').value = ''; if (DEMO) return; await lager.settToken(t); visMer(); toast(lager.status === 'synket' ? 'Token er på plass, og alt er lagret.' : 'Tokenet virket ikke. Se meldingen over.'); };
 $('synkNaa').onclick = () => lager.synk();
 $('husk2').onchange = async e => { if (!DEMO) await lager.husk(e.target.checked); visMer(); };
 $('laasNaa').onclick = () => { if (!DEMO) laasApp(); };
