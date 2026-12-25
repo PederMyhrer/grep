@@ -365,7 +365,7 @@ $('hent').onclick = () => { try { const har = new Set(logg.map(e => e.id)), inn 
 /* ---------- 3D ---------- */
 function flyttet(x, y, synlig) {
   const m = $('merke'), s = $('viser'), r = m.getBoundingClientRect(), o = s.getBoundingClientRect(); s.style.opacity = synlig ? 1 : 0; if (!synlig) return;
-  const bx = r.left - o.left + 1, by = r.bottom - o.top + 8; s.firstElementChild.setAttribute('d', `M${bx} ${by}V${Math.max(by, y)}H${x}`); s.lastElementChild.setAttribute('cx', x); s.lastElementChild.setAttribute('cy', y);
+  const bx = r.left - o.left + 1, by = r.bottom - o.top + 8; s.firstElementChild.setAttribute('d', y < by + 6 ? `M${Math.min(x - 14, r.right - o.left + 10)} ${y}H${x}` : `M${bx} ${by}V${y}H${x}`); s.lastElementChild.setAttribute('cx', x); s.lastElementChild.setAttribute('cy', y);
 }
 let modul;
 async function lag3D(bilder) {
@@ -423,7 +423,7 @@ aapne();
 
 /* ---------- Oppdatering ---------- */
 // Ikonet på hjemskjermen hentes ofte fram fra minnet uten å lastes på nytt. Derfor spør appen selv etter ny versjon
-const VERSJON = 10, DATO = '25. desember 2026'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
+const VERSJON = 11, DATO = '25. desember 2026'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
 // Sier fra én gang etter en oppdatering
 function meldOppdatert() { try { const f = localStorage.getItem('grep.versjon'); localStorage.setItem('grep.versjon', VERSJON); if (f !== String(VERSJON) && (f || Object.keys(lager.data.sett).length)) toast(`Oppdatert til versjon ${VERSJON}.`); } catch {} }
 let reg = null, nyKlar = false, forste = false; // forste: første installasjon er ferdig

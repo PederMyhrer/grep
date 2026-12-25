@@ -169,13 +169,13 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
   }
   const maaler = new ResizeObserver(storrelse); maaler.observe(canvas); storrelse();
 
-  const snu = () => { my += Math.PI; mp = .12; start(); };
-  let p0 = null, forrige = null; const HVILE = -.3;
+  const snu = () => { my += Math.PI; mp = VIPP; start(); };
+  let p0 = null, forrige = null; const HVILE = -.3, VIPP = .14; let forst = true;
   canvas.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY, yaw, pitch, flytt: false }; drar = true; canvas.setPointerCapture(e.pointerId); start(); });
   canvas.addEventListener('pointermove', e => { if (!p0) return; const dx = e.clientX - p0.x, dy = e.clientY - p0.y; if (Math.hypot(dx, dy) > 7) p0.flytt = true; if (p0.flytt) { fart = e.movementX || 0; yaw = p0.yaw + dx * .011; pitch = Math.max(-.6, Math.min(.6, p0.pitch + dy * .006)); } });
   const slipp = e => {
     if (!p0) return; drar = false;
-    if (p0.flytt) { const s = yaw + fart * .03; my = Math.round((s - HVILE) / Math.PI) * Math.PI + HVILE; mp = pitch * .4; }
+    if (p0.flytt) { const s = yaw + fart * .03; my = Math.round((s - HVILE) / Math.PI) * Math.PI + HVILE; mp = VIPP; }
     else if (e.type === 'pointerup') { const r = canvas.getBoundingClientRect(), ray = new T.Raycaster(); ray.layers.set(1); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const t = ray.intersectObjects(flater)[0];
       // To raske trykk snur blokka. Ett trykk velger kant, men venter så vidt for å se om det kommer ett til
       if (forrige && e.timeStamp - forrige.t < 320 && Math.hypot(e.clientX - forrige.x, e.clientY - forrige.y) < 45) { clearTimeout(forrige.vent); forrige = null; snu(); }
@@ -191,13 +191,15 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
         valgt = id; const [li, o] = KANT[id], l = LOMMER[li], m = (l.side > 0 ? 0 : Math.PI) + HVILE;
         styrke = 0; farge.copy(mal); lengde = id === '20s' ? 77 : l.w - 2 * l.r + 7;
         if (id === '20s') { strek.position.set(0, STEIN.bunn + STEIN.front + .3, F - .1); } else strek.position.set(0, l.y + o * (l.h / 2 + 1), l.side * (F - .9));
-        my = m + Math.round((yaw - m) / (2 * Math.PI)) * 2 * Math.PI; mp = o < 0 ? .34 : -.3;
+        // Synsvinkelen ligger fast. Blokka snur seg bare når kanten er på den andre siden
+        if (forst || Math.cos(my) * l.side < 0) { my = m + Math.round((yaw - m) / (2 * Math.PI)) * 2 * Math.PI; mp = VIPP; forst = false; }
       }
       start();
     },
     stopp() { slutt = true; maaler.disconnect(); ren.dispose(); ren.forceContextLoss(); },
     snu,
     get side() { return Math.cos(my) > 0 ? 'foran' : 'bak'; },
+    get vinkel() { return [my, mp]; },
     tegnNaa(y = my, x = mp) { yaw = y; pitch = x; styrke = 1; farge.copy(mal); tegn(); },
   };
 }
