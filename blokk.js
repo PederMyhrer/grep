@@ -186,11 +186,11 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
 
   return {
     vis(id, f) {
-      mal.setStyle(f, T.LinearSRGBColorSpace);
+      mal.setStyle(f, T.LinearSRGBColorSpace); const knip = id === 'knip';
       if (id !== valgt) {
-        valgt = id; const [li, o] = KANT[id], l = LOMMER[li], m = (l.side > 0 ? 0 : Math.PI) + HVILE;
-        styrke = 0; farge.copy(mal); lengde = id === '20s' ? 77 : l.w - 2 * l.r + 7;
-        if (id === '20s') { strek.position.set(0, STEIN.bunn + STEIN.front + .3, F - .1); } else strek.position.set(0, l.y + o * (l.h / 2 + 1), l.side * (F - .9));
+        valgt = id; const [li, o] = KANT[id] || [0, 1], l = LOMMER[li], m = (l.side > 0 ? 0 : Math.PI) + HVILE;
+        styrke = 0; farge.copy(mal); lengde = knip ? 88 : id === '20s' ? 77 : l.w - 2 * l.r + 7;
+        if (knip) strek.position.set(0, 46.5, F + .3); else if (id === '20s') { strek.position.set(0, STEIN.bunn + STEIN.front + .3, F - .1); } else strek.position.set(0, l.y + o * (l.h / 2 + 1), l.side * (F - .9));
         // Synsvinkelen ligger fast. Blokka snur seg bare når kanten er på den andre siden
         if (forst || Math.cos(my) * l.side < 0) { my = m + Math.round((yaw - m) / (2 * Math.PI)) * 2 * Math.PI; mp = VIPP; forst = false; }
       }

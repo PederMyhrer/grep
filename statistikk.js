@@ -8,7 +8,7 @@ export const sum = (l, f) => l.reduce((n, e) => n + f(e), 0);
 
 // Hold av ulik lengde og med ulikt grep kan ikke sammenlignes, så de holdes fra hverandre
 export const klasse = e => e.n > 1 ? 'rep' : e.s < 5 ? '' : e.s <= 12.5 ? 'kort' : e.s < 30 ? 'lang' : 'sene';
-export const gruppe = e => { const k = klasse(e); return k && k + (e.g && e.g !== 'h' ? '-' + e.g : ''); };
+export const gruppe = e => { const k = klasse(e); return k && k + (e.g && e.g !== 'h' && e.g !== 'k' ? '-' + e.g : ''); };
 export const holdt = e => e.s * (e.n || 1);
 // Gruppa med flest treningsdager, den nyeste hvis det er likt
 export function vanligst(l) { const m = new Map(); for (const e of l) { const g = gruppe(e); if (g) { const q = m.get(g) || { d: new Set(), t: 0 }; q.d.add(dagStart(e.t)); q.t = Math.max(q.t, e.t); m.set(g, q); } } return [...m].sort((a, b) => b[1].d.size - a[1].d.size || b[1].t - a[1].t)[0]?.[0] || ''; }

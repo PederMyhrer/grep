@@ -2,9 +2,9 @@
 import { Lager, aapneBilder } from './lager.js';
 import * as st from './statistikk.js';
 import { lagProgram } from './live.js';
-import { GREP, OKTER } from './program.js';
+import { GREP, METODER, OKTER } from './program.js';
 const $ = id => document.getElementById(id), alleI = (q, r = document) => [...r.querySelectorAll(q)];
-const KANTER = [['20s', 20, 'stein'], ['20t', 20, 'tre'], ['15f', 15, 'flat'], ['15i', 15, 'incut'], ['10f', 10, 'flat'], ['10i', 10, 'incut'], ['6f', 6, 'flat'], ['6i', 6, 'incut']];
+const KANTER = [['20s', 20, 'stein'], ['20t', 20, 'tre'], ['15f', 15, 'flat'], ['15i', 15, 'incut'], ['10f', 10, 'flat'], ['10i', 10, 'incut'], ['6f', 6, 'flat'], ['6i', 6, 'incut'], ['knip', 35, 'knip']];
 const kant = k => KANTER.find(e => e[0] === k), navn = k => `${kant(k)[1]} mm ${kant(k)[2]}`;
 const HAND = { V: 'Venstre', H: 'Høyre' }, FARGE = { V: '#1257e6', H: '#d6213f' };
 const MAKS = 200, PX = 16, LAAS_ETTER = 15 * 60e3; // linjal: 16 px per kilo
@@ -18,7 +18,7 @@ const nyId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,
 function rens(e) {
   const kg = +e?.kg, s = +e?.s, t = +e?.t;
   if (!e || !kant(e.k) || !Object.hasOwn(HAND, e.h) || !(kg > 0 && kg <= 500) || !(s > 0 && s <= 3600) || !(t > 0 && t < 8e15)) return null;
-  return { id: /^[a-z0-9]{4,24}$/i.test(e.id) ? e.id : nyId(), k: e.k, h: e.h, kg: Math.round(kg * 100) / 100, r: +e.r || 1, s: Math.round(s * 10) / 10, t, ...(e.n > 1 && e.n <= 20 && { n: Math.round(e.n) }), ...(Object.hasOwn(GREP, e.g) && { g: e.g }), ...(OKTER.some(o => o.id === e.p) && { p: e.p }) };
+  return { id: /^[a-z0-9]{4,24}$/i.test(e.id) ? e.id : nyId(), k: e.k, h: e.h, kg: Math.round(kg * 100) / 100, r: +e.r || 1, s: Math.round(s * 10) / 10, t, ...(e.n > 1 && e.n <= 20 && { n: Math.round(e.n) }), ...(Object.hasOwn(GREP, e.g) && { g: e.g }), ...(Object.hasOwn(METODER, e.m) && { m: e.m }), ...(OKTER.some(o => o.id === e.p) && { p: e.p }) };
 }
 const del = location.pathname.split('/').filter(Boolean), paaGithub = location.hostname.endsWith('.github.io');
 const lager = new Lager({
@@ -45,7 +45,7 @@ let logg = [];
 function hentSett() { logg = Object.values(lager.data.sett).map(rens).filter(Boolean).sort((a, b) => a.t - b.t); }
 function lagre(e) { lager.sett(e); hentSett(); oppdater(); }
 function fjern(e) { lager.slett(e.id); hentSett(); oppdater(); }
-const teller = e => st.klasse(e) !== '', tid = e => `${e.n ? `${e.n} × ` : ''}${tall(e.s)} s`, grepTekst = e => e.g && e.g !== 'h' ? `, ${GREP[e.g][0].toLowerCase()}` : '', sett = (k, h) => logg.filter(e => e.k === k && e.h === h), best = l => l.filter(teller).reduce((m, e) => !m || e.kg > m.kg ? e : m, null);
+const teller = e => st.klasse(e) !== '', tid = e => `${e.n ? `${e.n} × ` : ''}${tall(e.s)} s`, grepTekst = e => e.g && !'hk'.includes(e.g) ? `, ${GREP[e.g][0].toLowerCase()}` : '', sett = (k, h) => logg.filter(e => e.k === k && e.h === h), best = l => l.filter(teller).reduce((m, e) => !m || e.kg > m.kg ? e : m, null);
 
 /* ---------- Valg ---------- */
 const v = { k: '20s', h: 'V', vis: 20, r: 1, s: 10, p: 120 };
@@ -182,7 +182,7 @@ function visOkt() {
   $('oktI').innerHTML = !l.length ? '<p class="stille" style="padding-top:12px">Ingen sett på denne datoen.</p>' : `<div class="sum"><div><b>${l.length}</b>sett</div><div><b>${nr}</b>${nr === 1 ? 'rekord' : 'rekorder'}</div><div><b>${sek < 120 ? sek + ' s' : tall(sek / 60) + ' min'}</b>holdt totalt</div></div>` +
     brukte(l).map(([k]) => `<div class="oktkant"><h3>${navn(k)}</h3><div class="kol">${['V', 'H'].map(h => {
       const q = l.filter(e => e.k === k && e.h === h), G = st.vanligst(q), b = best(q.filter(e => st.gruppe(e) === G)), tidl = sett(k, h).filter(e => iso(e.t) < oktDag && teller(e) && st.gruppe(e) === G), siste = tidl.length ? iso(tidl.at(-1).t) : null, f = siste && best(tidl.filter(e => iso(e.t) === siste)), o = b && f ? b.kg - f.kg : null;
-      return `<div class="${h}"><p class="prikk">${HAND[h]}</p>${q.map(e => `<button data-id="${e.id}" aria-label="Endre ${HAND[h].toLowerCase()} ${tall(e.kg)} kg, ${tid(e)}"><span><b>${tall(e.kg)} kg</b>${r.has(e.id) ? '<em>Rekord</em>' : ''}${e.g && e.g !== 'h' ? `<small>${GREP[e.g][0]}</small>` : ''}</span><span class="stille">${tid(e)}</span></button>`).join('')}${o === null ? '' : `<p class="diff">${o ? `${o > 0 ? '+' : '−'}${tall(Math.abs(o))} kg` : 'Likt'} fra ${dato(fraIso(siste))}</p>`}</div>`; }).join('')}</div></div>`).join('');
+      return `<div class="${h}"><p class="prikk">${HAND[h]}</p>${q.map(e => `<button data-id="${e.id}" aria-label="Endre ${HAND[h].toLowerCase()} ${tall(e.kg)} kg, ${tid(e)}"><span><b>${tall(e.kg)} kg</b>${r.has(e.id) ? '<em>Rekord</em>' : ''}${e.g && !'hk'.includes(e.g) ? `<small>${GREP[e.g][0]}</small>` : ''}</span><span class="stille">${tid(e)}</span></button>`).join('')}${o === null ? '' : `<p class="diff">${o ? `${o > 0 ? '+' : '−'}${tall(Math.abs(o))} kg` : 'Likt'} fra ${dato(fraIso(siste))}</p>`}</div>`; }).join('')}</div></div>`).join('');
 }
 paa('oktI', d => aapneRed(d)); $('tilbake').onclick = () => location.hash = 'logg';
 $('oktSlett').onclick = () => { const l = okter().get(oktDag) || []; for (const e of l) lager.slett(e.id); hentSett(); location.hash = 'logg'; toast(`Økta med ${l.length} sett er slettet.`, () => { for (const e of l) lager.sett(e); hentSett(); oppdater(); }); };
@@ -396,7 +396,7 @@ $('portskjema').onsubmit = async e => {
 };
 async function inn() {
   $('port').hidden = true; $('app').hidden = false; $('pw').value = $('pw2').value = ''; const g = lager.data.valg || {};
-  if (kant(g.k)) v.k = g.k; if (HAND[g.h]) v.h = g.h; if ([1, 2, 3, 4].includes(g.r)) v.r = g.r; if (g.s > 0 && g.s <= 60) v.s = g.s; if (g.p >= 0 && g.p <= 600) v.p = g.p; if (g.vis > 0) v.vis = klem(+g.vis, .5, MAKS); v.live = g.live && OKTER.some(o => o.id === g.live.id) ? g.live : null;
+  if (kant(g.k)) v.k = g.k; if (HAND[g.h]) v.h = g.h; if ([1, 2, 3, 4].includes(g.r)) v.r = g.r; if (g.s > 0 && g.s <= 60) v.s = g.s; if (g.p >= 0 && g.p <= 600) v.p = g.p; if (g.vis > 0) v.vis = klem(+g.vis, .5, MAKS); v.live = g.live && OKTER.some(o => o.id === g.live.id) ? g.live : null; v.mine = g.mine || {};
   hentSett(); if (DEMO || !g.vis) husk(); visSide(); aktiv(); if (!DEMO) meldOppdatert();
   const k = lenkenokkel || lager.data.bilder; lenkenokkel = null;
   try { if (k) try { await brukBilder(k); return; } catch (e) { console.warn('Bildene kunne ikke åpnes', e); } const mappe = meta('grep-bildemappe'); if (!blokk) await lag3D(mappe && (f => mappe + f)); } catch (e) { console.warn('3D er ikke tilgjengelig', e); $('blokk').style.visibility = 'hidden'; }
@@ -423,7 +423,7 @@ aapne();
 
 /* ---------- Oppdatering ---------- */
 // Ikonet på hjemskjermen hentes ofte fram fra minnet uten å lastes på nytt. Derfor spør appen selv etter ny versjon
-const VERSJON = 11, DATO = '25. desember 2026'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
+const VERSJON = 12, DATO = '25. desember 2026'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
 // Sier fra én gang etter en oppdatering
 function meldOppdatert() { try { const f = localStorage.getItem('grep.versjon'); localStorage.setItem('grep.versjon', VERSJON); if (f !== String(VERSJON) && (f || Object.keys(lager.data.sett).length)) toast(`Oppdatert til versjon ${VERSJON}.`); } catch {} }
 let reg = null, nyKlar = false, forste = false; // forste: første installasjon er ferdig
