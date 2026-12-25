@@ -66,10 +66,11 @@ function settVekt(kg, fra) {
   bredKg(); regn(); if (lager.data) lager.valg({ ...v });
 }
 function bredKg() { $('kg').style.width = Math.max(1.1, [...$('kg').value].reduce((n, c) => n + (c === ',' || c === '.' ? .25 : c === '1' ? .5 : .64), .14)) + 'em'; }
-function husk() { const s = sett(v.k, v.h).at(-1); if (s) settVekt(s.kg * v.r); }
+// Henter forrige vekt når du bytter kant. Bytter du bare hånd, blir vekta stående
+function husk() { const s = sett(v.k, v.h).at(-1) || sett(v.k, v.h === 'V' ? 'H' : 'V').at(-1); if (s) settVekt(s.kg * v.r); }
 function velgKant(k) { if (k === v.k) return; v.k = k; husk(); oppdater(); midtstill('kanter'); midtstill('kanter2'); }
 paa('kanter', d => velgKant(d.k)); paa('kanter2', d => velgKant(d.k));
-paa('hender', d => { v.h = d.h; husk(); valg(); });
+paa('hender', d => { v.h = d.h; valg(); });
 paa('utstyr', d => { const f = iFingre(); v.r = +d.r; settVekt(f * v.r); valg(); });
 paa('sek', d => { v.s = +d.s; valg(); }); paa('pau', d => { v.p = +d.p; valg(); });
 $('oppsett').onclick = () => $('oppsettD').showModal(); $('snu').onclick = () => blokk?.snu();
@@ -90,7 +91,7 @@ function toast(tekst, angre) {
 }
 function loggSett(sek) {
   const e = { id: nyId(), k: v.k, h: v.h, kg: iFingre(), r: v.r, s: sek, t: Date.now() }, f = best(sett(e.k, e.h)), rek = teller(e) && f && e.kg > f.kg;
-  lager.sett(e); hentSett(); v.h = e.h === 'V' ? 'H' : 'V'; husk(); oppdater(); startPause();
+  lager.sett(e); hentSett(); v.h = e.h === 'V' ? 'H' : 'V'; oppdater(); startPause();
   toast(rek ? `Ny rekord, ${tall(e.kg)} kg. Opp ${tall(e.kg - f.kg)}.` : `${HAND[e.h]}: ${tall(e.kg)} kg i ${tall(e.s)} s`, () => { v.h = e.h; stoppPause(); fjern(e); settVekt(e.kg * v.r); });
 }
 $('idag').addEventListener('click', e => { if (e.target.closest('#seOkt')) location.hash = 'okt-' + iso(Date.now()); });
@@ -180,21 +181,20 @@ $('datoskjema').onsubmit = e => {
 };
 
 // Føre sett i etterkant, uten tidtaker
-let lh = 'V', lkg = {}, lant = 0;
+let lh = 'V', lant = 0;
 function aapneLegg(dag) {
   $('lT').textContent = dag ? 'Legg til sett' : 'Legg inn økt'; $('lDL').hidden = !!dag; $('lD').value = dag || iso(Date.now()); $('lD').max = iso(Date.now()); $('lK').value = v.k; $('lS').value = tall(v.s); $('lR').value = v.r; lh = 'V'; lant = 0;
   $('lF').className = 'stille'; $('lF').textContent = 'Hånda bytter av seg selv etter hvert sett.'; fyllKg(); $('leggD').showModal();
 }
-function fyllKg() { lkg = {}; for (const h of ['V', 'H']) { const s = sett($('lK').value, h).at(-1); lkg[h] = s ? s.kg * $('lR').value : ''; } visLh(); }
-function visLh() { trykk('lH', 'h', lh); $('lKg').value = lkg[lh] ? tall(lkg[lh]) : ''; }
+function fyllKg() { const s = sett($('lK').value, lh).at(-1) || sett($('lK').value, lh === 'V' ? 'H' : 'V').at(-1); $('lKg').value = s ? tall(s.kg * $('lR').value) : ''; trykk('lH', 'h', lh); }
 $('nyOkt').onclick = () => aapneLegg(); $('oktLeggTil').onclick = () => aapneLegg(oktDag);
-$('lK').onchange = $('lR').onchange = fyllKg; paa('lH', d => { lkg[lh] = les($('lKg').value) || ''; lh = d.h; visLh(); });
+$('lK').onchange = $('lR').onchange = fyllKg; paa('lH', d => { lh = d.h; trykk('lH', 'h', lh); });
 $('leggskjema').onsubmit = e => {
   e.preventDefault(); const dag = $('lD').value, idag = iso(Date.now()), forrige = (okter().get(dag) || []).at(-1), vis = les($('lKg').value), r = +$('lR').value;
   const t = dag === idag ? Date.now() : Math.min(fraIso(dag).setHours(23, 59, 59), forrige ? forrige.t + 6e4 : fraIso(dag).setHours(12));
   const n = dag <= idag && rens({ id: nyId(), k: $('lK').value, h: lh, kg: vis / r, r, s: les($('lS').value), t });
   if (!n) { $('lF').className = 'feil'; $('lF').textContent = dag > idag ? 'Datoen kan ikke være fram i tid.' : 'Kilo og sekunder må være tall over null.'; return; }
-  lagre(n); lant++; lkg[lh] = vis; lh = lh === 'V' ? 'H' : 'V'; if (!lkg[lh]) lkg[lh] = vis; visLh();
+  lagre(n); lant++; lh = lh === 'V' ? 'H' : 'V'; trykk('lH', 'h', lh);
   $('lF').className = ''; $('lF').textContent = `${lant} sett lagt til. Sist: ${HAND[n.h].toLowerCase()} ${tall(n.kg)} kg i ${tall(n.s)} s.`;
 };
 $('lFerdig').onclick = () => $('leggD').close();
