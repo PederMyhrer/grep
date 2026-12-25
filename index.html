@@ -58,7 +58,9 @@
       <div class="tom" id="grafTom"><p id="tomtekst"></p><button class="knapp" id="tilTren">Gå til trening</button></div>
       <div class="rek"><h3>Rekorder</h3><p class="stille">Tyngste sett på minst 5 sekunder.</p><div id="profil"></div></div>
     </div>
-    <div id="v-logg" class="side" hidden><h2>Logg</h2><div id="liste"></div><button id="mer" class="lenke" hidden>Vis flere dager</button></div>
+    <div id="v-logg" class="side" hidden><div class="topprad"><h2>Økter</h2><button class="knapp" id="nyOkt">Legg inn økt</button></div><div id="liste"></div><button id="mer" class="lenke" hidden>Vis flere økter</button></div>
+    <div id="v-okt" class="side" hidden><button class="lenke tilbake" id="tilbake"><svg viewBox="0 0 10 16"><path d="M8 1L2 8l6 7"/></svg>Alle økter</button><h2 id="oktT"></h2><div id="oktI"></div>
+      <div class="to" style="margin-top:28px"><button class="knapp" id="oktLeggTil">Legg til sett</button><button class="knapp lys" id="oktDato">Endre dato</button></div><button class="lenke" id="oktSlett" style="color:#a5122c;margin-top:8px">Slett økta</button></div>
     <div id="v-mer" class="side" hidden>
       <h2>Mer</h2>
       <div class="kort"><h3>Synk med GitHub</h3><p id="synkstatus" role="status"></p>
@@ -74,7 +76,7 @@
   <nav class="faner" role="tablist" aria-label="Sider">
     <button role="tab" data-v="tren"><svg viewBox="0 0 24 24"><path d="M6 8c2-3 4-4.5 6-4.5S16 5 18 8"/><rect x="4" y="8" width="16" height="12.5" rx="2.5"/><path d="M8 12h8M8 16.5h8"/></svg>Tren</button>
     <button role="tab" data-v="fremgang"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg>Fremgang</button>
-    <button role="tab" data-v="logg"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Logg</button>
+    <button role="tab" data-v="logg"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Økter</button>
     <button role="tab" data-v="mer"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg>Mer<i id="varsel" hidden></i></button>
   </nav>
 </div>
@@ -92,6 +94,14 @@
   <p class="stille">Lim inn lenken eller bildenøkkelen du fikk. Du gjør dette én gang, så følger bildene med loggen til alle enhetene dine.</p>
   <label class="felt">Lenke eller nøkkel<input id="ekteN" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><p id="ekteF" class="feil" role="alert" hidden></p>
   <button class="knapp">Vis bildene</button><button type="button" class="knapp lys" id="ekteL">Avbryt</button></form></dialog>
+<dialog id="leggD" aria-labelledby="lT"><form id="leggskjema"><h3 id="lT"></h3>
+  <label class="felt" id="lDL">Dato<input id="lD" type="date" required></label>
+  <label class="felt">Kant<select id="lK"></select></label>
+  <div class="pille"><div id="lH" role="group" aria-label="Hånd"><button type="button" data-h="V">Venstre</button><button type="button" data-h="H">Høyre</button></div></div>
+  <div class="tre"><label class="felt">Kilo<input id="lKg" inputmode="decimal" autocomplete="off" required></label><label class="felt">Sekunder<input id="lS" inputmode="decimal" autocomplete="off" required></label><label class="felt">Utstyr<select id="lR"><option value="1">Skiver</option><option value="2">2:1</option><option value="3">3:1</option><option value="4">4:1</option></select></label></div>
+  <p id="lF" role="status" class="stille">Hånda bytter av seg selv etter hvert sett.</p>
+  <button class="knapp">Legg til sett</button><button type="button" class="knapp lys" id="lFerdig">Ferdig</button></form></dialog>
+<dialog id="datoD" aria-labelledby="dT"><form id="datoskjema"><h3 id="dT">Endre dato på økta</h3><p class="stille">Alle settene flyttes. Finnes det en økt på datoen fra før, slås de sammen.</p><label class="felt">Ny dato<input id="dD" type="date" required></label><button class="knapp">Flytt økta</button><button type="button" class="knapp lys" id="dA">Avbryt</button></form></dialog>
 <dialog id="rediger" aria-labelledby="redT"><form id="redskjema"><h3 id="redT">Endre sett</h3>
   <label class="felt">Kant<select id="rk"></select></label>
   <div class="to"><label class="felt">Hånd<select id="rh"><option value="V">Venstre</option><option value="H">Høyre</option></select></label><label class="felt">Dato<input id="rd" type="date" required></label></div>

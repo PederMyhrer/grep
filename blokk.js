@@ -169,13 +169,17 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
   }
   const maaler = new ResizeObserver(storrelse); maaler.observe(canvas); storrelse();
 
-  let p0 = null; const HVILE = -.3;
+  const snu = () => { my += Math.PI; mp = .12; start(); };
+  let p0 = null, forrige = null; const HVILE = -.3;
   canvas.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY, yaw, pitch, flytt: false }; drar = true; canvas.setPointerCapture(e.pointerId); start(); });
   canvas.addEventListener('pointermove', e => { if (!p0) return; const dx = e.clientX - p0.x, dy = e.clientY - p0.y; if (Math.hypot(dx, dy) > 7) p0.flytt = true; if (p0.flytt) { fart = e.movementX || 0; yaw = p0.yaw + dx * .011; pitch = Math.max(-.6, Math.min(.6, p0.pitch + dy * .006)); } });
   const slipp = e => {
     if (!p0) return; drar = false;
     if (p0.flytt) { const s = yaw + fart * .03; my = Math.round((s - HVILE) / Math.PI) * Math.PI + HVILE; mp = pitch * .4; }
-    else if (e.type === 'pointerup') { const r = canvas.getBoundingClientRect(), ray = new T.Raycaster(); ray.layers.set(1); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const t = ray.intersectObjects(flater)[0]; if (t) velg(t.object.userData.id); }
+    else if (e.type === 'pointerup') { const r = canvas.getBoundingClientRect(), ray = new T.Raycaster(); ray.layers.set(1); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const t = ray.intersectObjects(flater)[0];
+      // To raske trykk snur blokka. Ett trykk velger kant, men venter så vidt for å se om det kommer ett til
+      if (forrige && e.timeStamp - forrige.t < 320 && Math.hypot(e.clientX - forrige.x, e.clientY - forrige.y) < 45) { clearTimeout(forrige.vent); forrige = null; snu(); }
+      else forrige = { t: e.timeStamp, x: e.clientX, y: e.clientY, vent: t && setTimeout(() => { if (!slutt) velg(t.object.userData.id); }, 260) }; }
     p0 = null; start();
   };
   canvas.addEventListener('pointerup', slipp); canvas.addEventListener('pointercancel', slipp);
@@ -192,7 +196,8 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
       start();
     },
     stopp() { slutt = true; maaler.disconnect(); ren.dispose(); ren.forceContextLoss(); },
-    snu() { my += Math.PI; mp = .12; start(); },
+    snu,
+    get side() { return Math.cos(my) > 0 ? 'foran' : 'bak'; },
     tegnNaa(y = my, x = mp) { yaw = y; pitch = x; styrke = 1; farge.copy(mal); tegn(); },
   };
 }

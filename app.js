@@ -38,7 +38,7 @@ const v = { k: '20s', h: 'V', vis: 20, r: 1, s: 10, p: 120 };
 let blokk = null;
 const iFingre = () => Math.round(v.vis / v.r * 100) / 100;
 for (const id of ['kanter', 'kanter2']) $(id).innerHTML = KANTER.map(([k, mm, t]) => `<button data-k="${k}">${mm} ${t}</button>`).join('');
-$('rk').innerHTML = KANTER.map(([k]) => `<option value="${k}">${navn(k)}</option>`).join('');
+for (const id of ['rk', 'lK']) $(id).innerHTML = KANTER.map(([k]) => `<option value="${k}">${navn(k)}</option>`).join('');
 $('skala').style.width = MAKS * PX + 'px'; $('skala').innerHTML = Array.from({ length: MAKS / 5 + 1 }, (_, i) => `<span style="left:${i * 5 * PX}px">${i * 5}</span>`).join('');
 function trykk(id, attr, verdi) { for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset[attr] === String(verdi)); }
 function midtstill(id) { const r = $(id), b = r.querySelector('[aria-pressed="true"]'); if (b && r.clientWidth) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
@@ -92,6 +92,7 @@ function loggSett(sek) {
   lager.sett(e); hentSett(); v.h = e.h === 'V' ? 'H' : 'V'; husk(); oppdater(); startPause();
   toast(rek ? `Ny rekord, ${tall(e.kg)} kg. Opp ${tall(e.kg - f.kg)}.` : `${HAND[e.h]}: ${tall(e.kg)} kg i ${tall(e.s)} s`, () => { v.h = e.h; stoppPause(); fjern(e); settVekt(e.kg * v.r); });
 }
+$('idag').addEventListener('click', e => { if (e.target.closest('#seOkt')) location.hash = 'okt-' + iso(Date.now()); });
 $('hak').onclick = () => loggSett(v.s);
 
 /* ---------- Tidtaker ---------- */
@@ -136,19 +137,69 @@ paa('pause', d => { if (d.s === '0') return stoppPause(); pause.slutt += d.s * 1
 /* ---------- Visning ---------- */
 const dagnr = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 const dato = (t, aar) => new Date(t).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', ...(aar && { year: 'numeric' }) });
-let visDager = 6, punkter = [];
+let visDager = 30, punkter = [];
 function serie(k, h) { const m = new Map(); for (const e of sett(k, h).filter(teller)) { const d = dagnr(e.t); if (!m.has(d) || m.get(d).kg < e.kg) m.set(d, { ...e, d }); } return [...m.values()]; }
 function rekorder() { const r = new Set(), m = {}; for (const e of logg) if (teller(e)) { const n = e.k + e.h; if (m[n] && e.kg > m[n]) r.add(e.id); m[n] = Math.max(m[n] || 0, e.kg); } return r; }
 const rad = (e, r) => `<button class="sett ${e.h}" data-id="${e.id}" aria-label="Endre ${HAND[e.h]} ${navn(e.k)} ${tall(e.kg)} kg"><span class="prikk">${navn(e.k)}${r.has(e.id) ? '<em>Rekord</em>' : ''}</span><span class="stille">${tall(e.s)} s</span><b>${tall(e.kg)} kg</b></button>`;
 let side = 'tren';
-function oppdater() { valg(); if (side === 'tren') visIdag(); else if (side === 'fremgang') visFremgang(); else if (side === 'logg') visLogg(); }
-function visIdag() { const r = rekorder(), l = logg.filter(e => dagnr(e.t) === dagnr(Date.now())).reverse(); $('idag').innerHTML = l.length ? `<h3>I dag<span class="stille">${l.length} sett</span></h3>` + l.map(e => rad(e, r)).join('') : ''; }
+function oppdater() { valg(); if (side === 'tren') visIdag(); else if (side === 'fremgang') visFremgang(); else if (side === 'logg') visLogg(); else if (side === 'okt') visOkt(); }
+function visIdag() { const r = rekorder(), l = logg.filter(e => dagnr(e.t) === dagnr(Date.now())).reverse(); $('idag').innerHTML = l.length ? `<button id="seOkt">I dag, ${l.length} sett<span>Se økta</span></button>` + l.map(e => rad(e, r)).join('') : ''; }
+// En økt er alle settene med samme dato
+const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const okter = () => { const m = new Map(); for (const e of logg) { const d = iso(e.t); m.has(d) ? m.get(d).push(e) : m.set(d, [e]); } return m; };
+const fraIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }, stor = s => s[0].toUpperCase() + s.slice(1);
+const fler = (n, en, fl) => `${n} ${n === 1 ? en : fl}`, brukte = l => KANTER.filter(([k]) => l.some(e => e.k === k));
 function visLogg() {
-  const r = rekorder(), dager = new Map(); for (const e of [...logg].reverse()) { const d = dagnr(e.t); dager.set(d, [...(dager.get(d) || []), e]); }
-  $('liste').innerHTML = [...dager].slice(0, visDager).map(([d, l]) => `<p class="dag">${d === dagnr(Date.now()) ? 'I dag' : dato(d, new Date(d).getFullYear() !== new Date().getFullYear())}<span>${l.length} sett</span></p>` + l.map(e => rad(e, r)).join('')).join('') || '<p class="stille" style="padding-top:10px">Ingen sett ennå. Settene du logger under Tren havner her.</p>';
-  $('mer').hidden = dager.size <= visDager;
+  const r = rekorder(), alle = [...okter()].reverse(); let mnd = '';
+  $('liste').innerHTML = alle.slice(0, visDager).map(([d, l]) => {
+    const D = fraIso(d), m = stor(D.toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' })), n = l.filter(e => r.has(e.id)).length, ny = m !== mnd; mnd = m;
+    return `${ny ? `<h3 class="mnd">${m}</h3>` : ''}<button class="okt" data-d="${d}"><time datetime="${d}">${D.toLocaleDateString('nb-NO', { weekday: 'short' }).replace('.', '')}<b>${D.getDate()}</b></time><span><strong>${d === iso(Date.now()) ? 'I dag, ' : ''}${l.length} sett${n ? `, ${fler(n, 'rekord', 'rekorder')}` : ''}</strong><small>${brukte(l).map(([, mm, ty]) => `${mm} ${ty}`).join(', ')}</small></span><svg viewBox="0 0 10 16"><path d="M2 1l6 7-6 7"/></svg></button>`;
+  }).join('') || '<p class="stille" style="padding-top:14px">Ingen økter ennå. Alt du logger på samme dato samles til én økt her.</p>';
+  $('mer').hidden = alle.length <= visDager;
 }
-$('mer').onclick = () => { visDager += 20; visLogg(); };
+paa('liste', d => { if (d.d) location.hash = 'okt-' + d.d; });
+$('mer').onclick = () => { visDager += 30; visLogg(); };
+
+let oktDag = null;
+function visOkt() {
+  const l = okter().get(oktDag) || [], r = rekorder(), D = fraIso(oktDag), sek = Math.round(l.reduce((n, e) => n + e.s, 0)), nr = l.filter(e => r.has(e.id)).length;
+  $('oktT').textContent = stor(D.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', ...(D.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }));
+  $('oktDato').disabled = !l.length; $('oktSlett').hidden = !l.length;
+  $('oktI').innerHTML = !l.length ? '<p class="stille" style="padding-top:12px">Ingen sett på denne datoen.</p>' : `<div class="sum"><div><b>${l.length}</b>sett</div><div><b>${nr}</b>${nr === 1 ? 'rekord' : 'rekorder'}</div><div><b>${sek < 120 ? sek + ' s' : tall(sek / 60) + ' min'}</b>holdt totalt</div></div>` +
+    brukte(l).map(([k]) => `<div class="oktkant"><h3>${navn(k)}</h3><div class="kol">${['V', 'H'].map(h => {
+      const q = l.filter(e => e.k === k && e.h === h), b = best(q), tidl = sett(k, h).filter(e => iso(e.t) < oktDag && teller(e)), siste = tidl.length ? iso(tidl.at(-1).t) : null, f = siste && best(tidl.filter(e => iso(e.t) === siste)), o = b && f ? b.kg - f.kg : null;
+      return `<div class="${h}"><p class="prikk">${HAND[h]}</p>${q.map(e => `<button data-id="${e.id}" aria-label="Endre ${HAND[h].toLowerCase()} ${tall(e.kg)} kg i ${tall(e.s)} sekunder"><span><b>${tall(e.kg)} kg</b>${r.has(e.id) ? '<em>Rekord</em>' : ''}</span><span class="stille">${tall(e.s)} s</span></button>`).join('')}${o === null ? '' : `<p class="diff">${o ? `${o > 0 ? '+' : '−'}${tall(Math.abs(o))} kg` : 'Likt'} fra ${dato(fraIso(siste))}</p>`}</div>`; }).join('')}</div></div>`).join('');
+}
+paa('oktI', d => aapneRed(d)); $('tilbake').onclick = () => location.hash = 'logg';
+$('oktSlett').onclick = () => { const l = okter().get(oktDag) || []; for (const e of l) lager.slett(e.id); hentSett(); location.hash = 'logg'; toast(`Økta med ${l.length} sett er slettet.`, () => { for (const e of l) lager.sett(e); hentSett(); oppdater(); }); };
+$('oktDato').onclick = () => { $('dD').value = oktDag; $('dD').max = iso(Date.now()); $('datoD').showModal(); }; $('dA').onclick = () => $('datoD').close();
+$('datoskjema').onsubmit = e => {
+  e.preventDefault(); const til = $('dD').value, D = fraIso(til), l = okter().get(oktDag) || [], fra = oktDag; $('datoD').close(); if (til === fra) return;
+  for (const x of l) { const t = new Date(x.t); t.setFullYear(D.getFullYear(), D.getMonth(), D.getDate()); lager.sett({ ...x, t: t.getTime() }); }
+  hentSett(); location.hash = 'okt-' + til; toast('Økta er flyttet.', () => { for (const x of l) lager.sett(x); hentSett(); location.hash = 'okt-' + fra; });
+};
+
+// Føre sett i etterkant, uten tidtaker
+let lh = 'V', lkg = {}, lant = 0;
+function aapneLegg(dag) {
+  $('lT').textContent = dag ? 'Legg til sett' : 'Legg inn økt'; $('lDL').hidden = !!dag; $('lD').value = dag || iso(Date.now()); $('lD').max = iso(Date.now()); $('lK').value = v.k; $('lS').value = tall(v.s); $('lR').value = v.r; lh = 'V'; lant = 0;
+  $('lF').className = 'stille'; $('lF').textContent = 'Hånda bytter av seg selv etter hvert sett.'; fyllKg(); $('leggD').showModal();
+}
+function fyllKg() { lkg = {}; for (const h of ['V', 'H']) { const s = sett($('lK').value, h).at(-1); lkg[h] = s ? s.kg * $('lR').value : ''; } visLh(); }
+function visLh() { trykk('lH', 'h', lh); $('lKg').value = lkg[lh] ? tall(lkg[lh]) : ''; }
+$('nyOkt').onclick = () => aapneLegg(); $('oktLeggTil').onclick = () => aapneLegg(oktDag);
+$('lK').onchange = $('lR').onchange = fyllKg; paa('lH', d => { lkg[lh] = les($('lKg').value) || ''; lh = d.h; visLh(); });
+$('leggskjema').onsubmit = e => {
+  e.preventDefault(); const dag = $('lD').value, idag = iso(Date.now()), forrige = (okter().get(dag) || []).at(-1), vis = les($('lKg').value), r = +$('lR').value;
+  const t = dag === idag ? Date.now() : Math.min(fraIso(dag).setHours(23, 59, 59), forrige ? forrige.t + 6e4 : fraIso(dag).setHours(12));
+  const n = dag <= idag && rens({ id: nyId(), k: $('lK').value, h: lh, kg: vis / r, r, s: les($('lS').value), t });
+  if (!n) { $('lF').className = 'feil'; $('lF').textContent = dag > idag ? 'Datoen kan ikke være fram i tid.' : 'Kilo og sekunder må være tall over null.'; return; }
+  lagre(n); lant++; lkg[lh] = vis; lh = lh === 'V' ? 'H' : 'V'; if (!lkg[lh]) lkg[lh] = vis; visLh();
+  $('lF').className = ''; $('lF').textContent = `${lant} sett lagt til. Sist: ${HAND[n.h].toLowerCase()} ${tall(n.kg)} kg i ${tall(n.s)} s.`;
+};
+$('lFerdig').onclick = () => $('leggD').close();
+$('leggD').addEventListener('close', () => { if (lant && lager.data && side === 'logg') location.hash = 'okt-' + $('lD').value; });
+
 function visFremgang() {
   const S = { V: serie(v.k, 'V'), H: serie(v.k, 'H') }, noe = S.V.length + S.H.length > 0, b = { V: best(S.V), H: best(S.H) };
   const forskjell = b.V && b.H ? Math.round(Math.abs(b.V.kg - b.H.kg) / Math.min(b.V.kg, b.H.kg) * 100) : null;
@@ -180,9 +231,9 @@ function pek(e) {
 $('graf').addEventListener('pointerdown', pek); $('graf').addEventListener('pointermove', pek);
 { let b = 0; new ResizeObserver(([e]) => { if (Math.abs(e.contentRect.width - b) > 1) { b = e.contentRect.width; if (side === 'fremgang' && !$('grafboks').hidden) graf({ V: serie(v.k, 'V'), H: serie(v.k, 'H') }); } }).observe($('graf')); }
 
-const SIDER = ['tren', 'fremgang', 'logg', 'mer'];
+const SIDER = ['tren', 'fremgang', 'logg', 'okt', 'mer'];
 function visSide(anim) {
-  const gjor = () => { side = SIDER.find(x => '#' + x === location.hash) || 'tren'; for (const x of SIDER) { $('v-' + x).hidden = x !== side; document.querySelector(`.faner [data-v=${x}]`).setAttribute('aria-selected', x === side); } scrollTo(0, 0); oppdater(); if (side === 'tren') { settVekt(v.vis); midtstill('kanter'); } if (side === 'fremgang') midtstill('kanter2'); if (side === 'mer') visMer(); };
+  const gjor = () => { const o = location.hash.match(/^#okt-(\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]))$/); if (o) oktDag = o[1]; side = o ? 'okt' : SIDER.find(x => x !== 'okt' && '#' + x === location.hash) || 'tren'; for (const x of SIDER) { $('v-' + x).hidden = x !== side; document.querySelector(`.faner [data-v=${x}]`)?.setAttribute('aria-selected', x === side || (x === 'logg' && side === 'okt')); } scrollTo(0, 0); oppdater(); if (side === 'tren') { settVekt(v.vis); midtstill('kanter'); } if (side === 'fremgang') midtstill('kanter2'); if (side === 'mer') visMer(); };
   if (anim && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(gjor).finished.catch(() => {}); else gjor();
 }
 for (const b of alleI('.faner button')) b.onclick = () => { if (location.hash !== '#' + b.dataset.v) location.hash = b.dataset.v; };
@@ -196,9 +247,9 @@ addEventListener('hashchange', async () => {
 });
 
 /* ---------- Endre sett ---------- */
-let red = null; const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let red = null;
 const aapneRed = d => { red = logg.find(e => e.id === d.id); if (!red) return; $('rk').value = red.k; $('rh').value = red.h; $('rd').value = iso(red.t); $('rkg').value = tall(red.kg); $('rs').value = tall(red.s); $('redF').hidden = true; $('rediger').showModal(); };
-paa('liste', aapneRed); paa('idag', aapneRed); $('lukkRed').onclick = () => $('rediger').close();
+paa('idag', d => { if (d.id) aapneRed(d); }); $('lukkRed').onclick = () => $('rediger').close();
 $('redskjema').onsubmit = e => {
   e.preventDefault(); const [y, m, d] = $('rd').value.split('-').map(Number), t = new Date(red.t); t.setFullYear(y, m - 1, d);
   const n = rens({ ...red, k: $('rk').value, h: $('rh').value, kg: les($('rkg').value), s: les($('rs').value), t: t.getTime() }), g = red;
@@ -267,7 +318,7 @@ async function inn() {
   const k = lenkenokkel || lager.data.bilder; lenkenokkel = null;
   try { if (k) try { await brukBilder(k); return; } catch (e) { console.warn('Bildene kunne ikke åpnes', e); } const mappe = meta('grep-bildemappe'); if (!blokk) await lag3D(mappe && (f => mappe + f)); } catch (e) { console.warn('3D er ikke tilgjengelig', e); $('blokk').style.visibility = 'hidden'; }
 }
-async function laasApp() { stoppPause(); if (heng) lukkHeng(); for (const d of alleI('dialog[open]')) d.close(); $('toast').hidden = true; await lager.laasIgjen(); logg = []; for (const i of ['idag', 'liste', 'profil', 'fremgang', 'graf']) $(i).innerHTML = ''; $('dtxt').value = ''; visPort('laast'); }
+async function laasApp() { stoppPause(); if (heng) lukkHeng(); for (const d of alleI('dialog[open]')) d.close(); $('toast').hidden = true; await lager.laasIgjen(); logg = []; for (const i of ['idag', 'liste', 'oktI', 'profil', 'fremgang', 'graf']) $(i).innerHTML = ''; $('dtxt').value = ''; visPort('laast'); }
 let sisteAktiv = Date.now(); function aktiv() { sisteAktiv = Date.now(); }
 for (const t of ['pointerdown', 'keydown']) addEventListener(t, aktiv, true);
 const sjekkLaas = () => { if (lager.data && !DEMO && !lager.husket && !heng && !pause && Date.now() - sisteAktiv > LAAS_ETTER) laasApp(); };

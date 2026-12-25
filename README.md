@@ -30,6 +30,7 @@ Uten token kan du fortsatt logge, men settene blir liggende på enheten til toke
 - **Trinse:** `kilo i fingrene = kilo på apparatet / utveksling`. 40 kg på en 2:1-trinse logges som 20 kg.
 - **Rekord:** tyngste sett på minst 5 sekunder, per kant og hånd. Kortere sett lagres, men teller ikke.
 - **Grafen:** tyngste sett per dag.
+- **Økt:** alle sett med samme dato. Under Økter kan du åpne en økt, legge til sett i etterkant, flytte den til en annen dato eller slette den.
 
 ## Sikkerhet
 
