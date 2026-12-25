@@ -28,6 +28,10 @@ Uten token kan du fortsatt logge, men settene blir liggende på enheten til toke
 | `bilder.enc` | Krypterte bilder av den ekte blokka, åpnes med en egen nøkkel |
 | `data.json` | Loggen, kryptert. Lages av appen ved første synk |
 
+## Ny versjon
+
+Øk `VERSJON` i både `sw.js` og `app.js` ved hver endring. Appen sjekker selv når den åpnes eller hentes fram, og laster den nye versjonen.
+
 ## Slik regnes det
 
 - **Trinse:** `kilo i fingrene = kilo på apparatet / utveksling`. 40 kg på en 2:1-trinse logges som 20 kg.

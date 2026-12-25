@@ -27,6 +27,7 @@
 
 <div id="app" hidden>
   <p id="demo" hidden>Forhåndsvisning med eksempeltall. Ingenting lagres.</p>
+  <button id="nyversjon" hidden><span>Ny versjon er klar</span><b>Oppdater</b></button>
   <button id="lagrevarsel" hidden><span></span><b>Fiks</b></button>
   <main>
     <div id="v-tren">
@@ -88,6 +89,7 @@
       <div class="kort"><h3>Lagring i GitHub</h3><div id="skykort" role="status"><span id="skyikon" aria-hidden="true"></span><div><strong id="synktittel"></strong><p id="synkstatus"></p></div></div><p class="stille smaa" id="synkmer" style="margin:0"></p>
         <form id="tokenskjema"><label class="felt">GitHub-token<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label><div class="to"><button class="knapp">Lagre token</button><button type="button" class="knapp lys" id="synkNaa">Synk nå</button></div></form>
         <details><summary>Slik lager du tokenet</summary><ol><li>Åpne GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens.</li><li>Velg bare repoet <b class="repo"></b>.</li><li>Under Permissions gir du Contents: Read and write. Ikke noe annet.</li><li>Lim tokenet inn her. Det lagres kryptert på enheten.</li></ol></details></div>
+      <div class="kort"><h3>Appen</h3><p class="stille"><span id="versjon"></span>. Den oppdaterer seg selv når du åpner den.</p><button class="knapp lys" id="sjekkNy">Se etter ny versjon</button></div>
       <div class="kort"><h3>Denne enheten</h3><label class="kryss"><input type="checkbox" id="husk2"><span>Hold meg innlogget</span></label><p class="stille" id="husktekst"></p><button class="knapp lys" id="laasNaa">Lås nå</button></div>
       <div class="kort"><h3>Bilder av blokka</h3><p class="stille" id="bildetekst"></p><form id="bildeskjema"><label class="felt">Bildenøkkel<input id="bnokkel" type="password" autocomplete="off"></label><button class="knapp lys">Vis bildene</button></form></div>
       <div class="kort"><h3>Bytt passord</h3><form id="byttskjema"><label class="felt">Nåværende passord<input id="g" type="password" autocomplete="current-password" required></label><label class="felt">Nytt passord<input id="n1" type="password" autocomplete="new-password" required></label><label class="felt">Gjenta det nye<input id="n2" type="password" autocomplete="new-password" required></label><button class="knapp lys">Bytt passord</button></form></div>

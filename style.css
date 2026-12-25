@@ -61,6 +61,7 @@ label.kryss { display: flex; gap: 12px; align-items: center; min-height: 44px; c
 
 /* Lagringsstatus */
 #lagrevarsel { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 20px; background: #ffe9b8; color: #4a3200; font-size: 15px; font-weight: 500; line-height: 1.25; text-align: left; } #lagrevarsel b { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+#nyversjon { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 44px; background: var(--blekk); color: #fff; font-size: 15px; font-weight: 500; } #nyversjon b { text-decoration: underline; text-underline-offset: 3px; }
 #sky { position: absolute; right: 56px; top: 10px; height: 48px; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #17673d; } #sky svg, #skyikon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #skykort { display: grid; grid-template-columns: 24px 1fr; gap: 14px; width: 100%; border-radius: 16px; padding: 16px; background: #ffe9b8; color: #4a3200; } #skykort.ok { background: #e0f3e7; color: #114f2e; } #skykort strong { font-weight: 650; font-size: 17px; } #skykort p { font-size: 15px; }
 

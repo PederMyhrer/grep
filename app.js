@@ -420,4 +420,21 @@ async function aapne() {
   const m = await lager.start(); if (m === 'aapen') inn(); else visPort(m);
 }
 aapne();
-if (paaGithub) navigator.serviceWorker?.register('sw.js').catch(() => {});
+
+/* ---------- Oppdatering ---------- */
+// Ikonet på hjemskjermen hentes ofte fram fra minnet uten å lastes på nytt. Derfor spør appen selv etter ny versjon
+const VERSJON = 9; $('versjon').textContent = `Versjon ${VERSJON}`;
+let reg = null, nyKlar = false, forste = false; // forste: første installasjon er ferdig
+const opptatt = () => heng || pause || program.aktiv() || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
+async function lastNy() { try { if (lager.data) await lager.lagreLokalt(); } catch {} location.reload(); }
+// Oppdaterer av seg selv når det ikke forstyrrer. Må du ha passordet på nytt, spør den først
+function visNy() { if (!nyKlar) return; if ((!lager.data || lager.husket) && !opptatt()) return lastNy(); $('nyversjon').hidden = false; }
+$('nyversjon').onclick = lastNy;
+const sjekkNy = () => reg?.update().catch(() => {});
+if ((paaGithub || location.search === '?sw') && navigator.serviceWorker) {
+  const hadde = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadde || forste) { nyKlar = true; visNy(); } else forste = true; });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; sjekkNy(); }).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { sjekkNy(); visNy(); } }); addEventListener('pageshow', e => { if (e.persisted) sjekkNy(); }); setInterval(sjekkNy, 15 * 60e3);
+}
+$('sjekkNy').onclick = async () => { const b = $('sjekkNy'); if (nyKlar) return lastNy(); if (!reg) return toast('Oppdatering virker bare på den ekte siden.'); b.disabled = true; try { const r = await reg.update(); await new Promise(f => setTimeout(f, 2500)); toast(r.installing || r.waiting || nyKlar ? 'Ny versjon hentes. Den åpner straks.' : 'Du har nyeste versjon.'); } catch { toast('Får ikke sjekket nå. Er du på nett?'); } finally { b.disabled = false; } };
