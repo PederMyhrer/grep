@@ -48,6 +48,14 @@ export function lagProgram(A) { // A: det programmet låner av app.js
     if (f === 'bort') oppsett.ex.splice(i, 1); else if (f === 'kg-') x.kg = Math.max(.5, (Math.round(x.kg * r * 2) / 2 - .5) / r); else if (f === 'kg+') x.kg = (Math.round(x.kg * r * 2) / 2 + .5) / r; else if (f === 'n-') x.reps = Math.max(1, x.reps - 1); else if (f === 'n+') x.reps = Math.min(o.maksReps, x.reps + 1); visRader();
   });
 
+  // Logge hele økta i etterkant, uten nedtelling
+  $('bareLogg').onclick = () => { const o = okt(valgt); $('rT').textContent = `Logg ${o.navn.toLowerCase()}`; $('rI').innerHTML = oppsett.ex.map(e => `<li><strong>${navn(e.k)}, ${GREP[e.g][0].toLowerCase()}</strong><span>${e.reps} ${o.runder ? `sett à ${o.runder} × ${o.sek} s` : `hold à ${o.sek} s`} per hånd, ${tall(e.kg)} kg i fingrene</span></li>`).join(''); $('rD').value = $('rD').max = A.iso(Date.now()); $('raskD').showModal(); };
+  $('rA').onclick = () => $('raskD').close();
+  $('raskskjema').onsubmit = e => {
+    e.preventDefault(); const o = okt(valgt), dag = $('rD').value, l = oppsett.ex.flatMap(x => Array.from({ length: x.reps }, () => ['V', 'H'].map(h => ({ k: x.k, h, kg: Math.round(x.kg * 100) / 100, r: A.v.r, s: o.sek, ...(o.runder && { n: o.runder }), g: x.g, p: o.id }))).flat()); if (dag > A.iso(Date.now())) return;
+    const t = A.tider(dag, l.length), ider = l.map((x, i) => A.loggfor({ ...x, t: t[i] })); $('raskD').close(); oppsett = null; location.hash = 'okt-' + dag; A.angre(`${o.navn} er logget med ${l.length} sett.`, ider);
+  };
+
   /* ---------- Live ---------- */
   let L = null, hjem = null; // L: økta som går
   const fase = () => L.f[L.i], ex = f => L.ex[f.x], kgFor = f => Math.max(.5, Math.round(ex(f).kg * (f.del || 1) * A.v.r * 2) / 2);

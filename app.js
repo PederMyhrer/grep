@@ -102,9 +102,9 @@ function toast(tekst, angre) {
   const t = $('toast'); t.hidden = true; void t.offsetWidth; t.hidden = false; t.firstElementChild.textContent = tekst;
   const b = t.lastElementChild; b.hidden = !angre; b.onclick = () => { t.hidden = true; angre(); }; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 5000);
 }
-function loggSett(sek) {
+function loggSett(sek, medPause) {
   const e = { id: nyId(), k: v.k, h: v.h, kg: iFingre(), r: v.r, s: sek, t: Date.now() }, f = best(sett(e.k, e.h).filter(x => st.gruppe(x) === st.gruppe(e))), rek = teller(e) && f && e.kg > f.kg;
-  lager.sett(e); hentSett(); v.h = e.h === 'V' ? 'H' : 'V'; oppdater(); startPause();
+  lager.sett(e); hentSett(); v.h = e.h === 'V' ? 'H' : 'V'; oppdater(); if (medPause) startPause(); else stoppPause();
   toast(rek ? `Ny rekord, ${tall(e.kg)} kg. Opp ${tall(e.kg - f.kg)}.` : `${HAND[e.h]}: ${tall(e.kg)} kg i ${tall(e.s)} s`, () => { v.h = e.h; stoppPause(); fjern(e); settVekt(e.kg * v.r); });
 }
 $('idag').addEventListener('click', e => { if (e.target.closest('#seOkt')) location.hash = 'okt-' + iso(Date.now()); });
@@ -130,14 +130,14 @@ function tikk() {
     if (!heng.holder) { heng.holder = true; heng.n = null; skriv('p', `Hold ${HAND[v.h].toLowerCase()} hånd\n${navn(v.k)}, ${tall(v.vis)} kg`); $('slapp').disabled = false; pip(880, 350); rist(80); }
     const n = Math.max(0, Math.ceil(heng.sek - g)); $('farget').style.clipPath = `inset(${Math.max(0, 100 - g / heng.sek * 100)}% 0 0 0)`;
     if (n !== heng.n) { heng.n = n; skriv('div', n); if (n && n <= 3) pip(660, 80); }
-    if (g >= heng.sek) { const s = heng.sek; pip(1175, 600); rist([90, 60, 90]); lukkHeng(); return loggSett(s); }
+    if (g >= heng.sek) { const s = heng.sek; pip(1175, 600); rist([90, 60, 90]); lukkHeng(); return loggSett(s, true); }
   }
   requestAnimationFrame(tikk);
 }
 const slippVakt = () => { vakt?.release?.().catch(() => {}); vakt = null; };
 function lukkHeng() { heng = null; $('heng').hidden = true; slippVakt(); $('start').focus({ preventScroll: true }); aktiv(); }
 $('avbryt').onclick = lukkHeng;
-$('slapp').onclick = () => { if (!heng?.holder) return; const s = Math.round((performance.now() - heng.t0) / 100) / 10; lukkHeng(); if (s >= .5) loggSett(s); };
+$('slapp').onclick = () => { if (!heng?.holder) return; const s = Math.round((performance.now() - heng.t0) / 100) / 10; lukkHeng(); if (s >= .5) loggSett(s, true); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && heng) lukkHeng(); });
 let pause = null, pInt;
 function startPause() { stoppPause(); if (!v.p) return; pause = { slutt: Date.now() + v.p * 1000, tot: v.p }; $('pause').hidden = false; visPause(); pInt = setInterval(visPause, 250); }
@@ -194,21 +194,22 @@ $('datoskjema').onsubmit = e => {
 };
 
 // Føre sett i etterkant, uten tidtaker
-let lh = 'V', lant = 0;
+let lh = 'B', lant = 0;
+// Tidspunkter for n sett ført i etterkant: nå hvis det er i dag, ellers etter det siste på dagen
+function tider(dag, n) { const forrige = (okter().get(dag) || []).at(-1), i = [...Array(n).keys()]; if (dag === iso(Date.now())) return i.map(x => Date.now() - (n - 1 - x) * 1000); const a = forrige ? forrige.t + 6e4 : fraIso(dag).setHours(12), slutt = fraIso(dag).setHours(23, 59, 59); return i.map(x => Math.min(slutt - (n - 1 - x), a + x * 6e4)); }
 function aapneLegg(dag) {
-  $('lT').textContent = dag ? 'Legg til sett' : 'Legg inn økt'; $('lDL').hidden = !!dag; $('lD').value = dag || iso(Date.now()); $('lD').max = iso(Date.now()); $('lK').value = v.k; $('lS').value = tall(v.s); $('lR').value = v.r; lh = 'V'; lant = 0;
-  $('lF').className = 'stille'; $('lF').textContent = 'Hånda bytter av seg selv etter hvert sett.'; fyllKg(); $('leggD').showModal();
+  $('lT').textContent = dag ? 'Legg til sett' : 'Legg inn økt'; $('lDL').hidden = !!dag; $('lD').value = dag || iso(Date.now()); $('lD').max = iso(Date.now()); $('lK').value = v.k; $('lS').value = tall(v.s); $('lR').value = v.r; $('lN').value = 1; lh = 'B'; lant = 0;
+  $('lF').className = 'stille'; $('lF').textContent = 'Ingen nedtelling her. Velg antall, så logges alle på én gang.'; fyllKg(); $('leggD').showModal();
 }
-function fyllKg() { const s = sett($('lK').value, lh).at(-1) || sett($('lK').value, lh === 'V' ? 'H' : 'V').at(-1); $('lKg').value = s ? tall(s.kg * $('lR').value) : ''; trykk('lH', 'h', lh); }
+function fyllKg() { const s = logg.filter(e => e.k === $('lK').value && (lh === 'B' || e.h === lh)).at(-1) || logg.filter(e => e.k === $('lK').value).at(-1); $('lKg').value = s ? tall(s.kg * $('lR').value) : ''; trykk('lH', 'h', lh); }
 $('nyOkt').onclick = () => aapneLegg(); $('oktLeggTil').onclick = () => aapneLegg(oktDag);
 $('lK').onchange = $('lR').onchange = fyllKg; paa('lH', d => { lh = d.h; trykk('lH', 'h', lh); });
 $('leggskjema').onsubmit = e => {
-  e.preventDefault(); const dag = $('lD').value, idag = iso(Date.now()), forrige = (okter().get(dag) || []).at(-1), vis = les($('lKg').value), r = +$('lR').value;
-  const t = dag === idag ? Date.now() : Math.min(fraIso(dag).setHours(23, 59, 59), forrige ? forrige.t + 6e4 : fraIso(dag).setHours(12));
-  const n = dag <= idag && rens({ id: nyId(), k: $('lK').value, h: lh, kg: vis / r, r, s: les($('lS').value), t });
-  if (!n) { $('lF').className = 'feil'; $('lF').textContent = dag > idag ? 'Datoen kan ikke være fram i tid.' : 'Kilo og sekunder må være tall over null.'; return; }
-  lagre(n); lant++; lh = lh === 'V' ? 'H' : 'V'; trykk('lH', 'h', lh);
-  $('lF').className = ''; $('lF').textContent = `${lant} sett lagt til. Sist: ${HAND[n.h].toLowerCase()} ${tall(n.kg)} kg i ${tall(n.s)} s.`;
+  e.preventDefault(); const dag = $('lD').value, vis = les($('lKg').value), r = +$('lR').value, antall = Math.round(les($('lN').value)), hender = lh === 'B' ? ['V', 'H'] : [lh], fram = dag > iso(Date.now());
+  const nye = !fram && antall >= 1 && antall <= 20 ? tider(dag, antall * hender.length).map((t, i) => rens({ id: nyId(), k: $('lK').value, h: hender[i % hender.length], kg: vis / r, r, s: les($('lS').value), t })) : [null];
+  if (nye.includes(null)) { $('lF').className = 'feil'; $('lF').textContent = fram ? 'Datoen kan ikke være fram i tid.' : 'Sett må være 1 til 20, og kilo og sekunder tall over null.'; return; }
+  for (const n of nye) lager.sett(n); hentSett(); oppdater(); lant += nye.length; const n = nye[0];
+  $('lF').className = ''; $('lF').textContent = `${lant} sett logget. Sist: ${antall} × ${tall(n.kg)} kg i ${tall(n.s)} s, ${lh === 'B' ? 'begge hender' : HAND[lh].toLowerCase()}.`;
 };
 $('lFerdig').onclick = () => $('leggD').close();
 $('leggD').addEventListener('close', () => { if (lant && lager.data && side === 'logg') location.hash = 'okt-' + $('lD').value; });
@@ -325,6 +326,7 @@ addEventListener('hashchange', async () => {
 const program = lagProgram({ $, tall, les, navn, HAND, FARGE, KANTER, v, pip, rist, rekorder, iso, oppdater: () => { oppdater(); if (side === 'program') program.vis(); }, logg: () => logg, blokk: () => blokk, stoppPause: () => stoppPause(), lagreValg: () => lager.data && lager.valg({ ...v }),
   lydPaa: () => { try { lyd ??= new (window.AudioContext || window.webkitAudioContext)(); lyd.resume(); } catch {} },
   vaken: async paa => { if (!paa) return slippVakt(); try { vakt = await navigator.wakeLock?.request('screen'); } catch {} },
+  tider, angre: (tekst, ider) => toast(tekst, () => { for (const id of ider) lager.slett(id); hentSett(); oppdater(); }),
   loggfor: e => { const n = { id: nyId(), t: Date.now(), ...e }; lager.sett(n); hentSett(); return n.id; } });
 
 /* ---------- Endre sett ---------- */

@@ -55,7 +55,7 @@
     </div>
     <div id="v-program" class="side" hidden><h2>Program</h2>
       <div class="pille" style="margin:16px 0 22px"><div id="pfane" role="group" aria-label="Visning"><button data-f="okter">Økter</button><button data-f="laer">Lær</button></div></div><div id="pOkter"></div><div id="pLaer"></div></div>
-    <div id="v-plan" class="side" hidden><button class="lenke tilbake" id="plTilbake"><svg viewBox="0 0 10 16"><path d="M8 1L2 8l6 7"/></svg>Program</button><div id="planI"></div><div class="startrad" id="startrad"><button class="knapp" id="startLive"></button></div></div>
+    <div id="v-plan" class="side" hidden><button class="lenke tilbake" id="plTilbake"><svg viewBox="0 0 10 16"><path d="M8 1L2 8l6 7"/></svg>Program</button><div id="planI"></div><div class="startrad" id="startrad"><button class="knapp" id="startLive"></button><button class="lenke" id="bareLogg">Allerede gjort? Bare logg den</button></div></div>
     <div id="v-les" class="side" hidden><button class="lenke tilbake" id="lesTilbake"><svg viewBox="0 0 10 16"><path d="M8 1L2 8l6 7"/></svg>Lær</button><div id="lesI"></div></div>
     <div id="v-fremgang" class="side" hidden>
       <div class="pille" style="margin-bottom:22px"><div id="periode" role="group" aria-label="Periode"><button data-d="28">4 uker</button><button data-d="91">3 mnd</button><button data-d="365">1 år</button><button data-d="0">Alt</button></div></div>
@@ -128,11 +128,12 @@
 <dialog id="leggD" aria-labelledby="lT"><form id="leggskjema"><h3 id="lT"></h3>
   <label class="felt" id="lDL">Dato<input id="lD" type="date" required></label>
   <label class="felt">Kant<select id="lK"></select></label>
-  <div class="pille"><div id="lH" role="group" aria-label="Hånd"><button type="button" data-h="V">Venstre</button><button type="button" data-h="H">Høyre</button></div></div>
-  <div class="tre"><label class="felt">Kilo<input id="lKg" inputmode="decimal" autocomplete="off" required></label><label class="felt">Sekunder<input id="lS" inputmode="decimal" autocomplete="off" required></label><label class="felt">Utstyr<select id="lR"><option value="1">Skiver</option><option value="2">2:1</option><option value="3">3:1</option><option value="4">4:1</option></select></label></div>
+  <div class="pille"><div id="lH" role="group" aria-label="Hånd"><button type="button" data-h="B">Begge</button><button type="button" data-h="V">Venstre</button><button type="button" data-h="H">Høyre</button></div></div>
+  <div class="to"><label class="felt">Sett per hånd<input id="lN" inputmode="numeric" autocomplete="off" required></label><label class="felt">Kilo<input id="lKg" inputmode="decimal" autocomplete="off" required></label><label class="felt">Sekunder<input id="lS" inputmode="decimal" autocomplete="off" required></label><label class="felt">Utstyr<select id="lR"><option value="1">Skiver</option><option value="2">2:1</option><option value="3">3:1</option><option value="4">4:1</option></select></label></div>
   <p id="lF" role="status" class="stille">Hånda bytter av seg selv etter hvert sett.</p>
-  <button class="knapp">Legg til sett</button><button type="button" class="knapp lys" id="lFerdig">Ferdig</button></form></dialog>
+  <button class="knapp">Logg</button><button type="button" class="knapp lys" id="lFerdig">Ferdig</button></form></dialog>
 <dialog id="datoD" aria-labelledby="dT"><form id="datoskjema"><h3 id="dT">Endre dato på økta</h3><p class="stille">Alle settene flyttes. Finnes det en økt på datoen fra før, slås de sammen.</p><label class="felt">Ny dato<input id="dD" type="date" required></label><button class="knapp">Flytt økta</button><button type="button" class="knapp lys" id="dA">Avbryt</button></form></dialog>
+<dialog id="raskD" aria-labelledby="rT"><form id="raskskjema"><h3 id="rT"></h3><ul class="opps" id="rI" style="margin:0"></ul><label class="felt">Når gjorde du den?<input id="rD" type="date" required></label><button class="knapp">Logg økta</button><button type="button" class="knapp lys" id="rA">Avbryt</button></form></dialog>
 <dialog id="avsluttD" aria-labelledby="aT"><form method="dialog"><h3 id="aT">Avslutte økta?</h3><p class="stille">Settene du har gjort er allerede lagret.</p><button type="button" class="knapp" id="avFortsett">Fortsett økta</button><button type="button" class="knapp lys" id="avSenere">Fortsett senere</button><button type="button" class="knapp lys" id="avFerdig">Avslutt og se oppsummering</button></form></dialog>
 <dialog id="rediger" aria-labelledby="redT"><form id="redskjema"><h3 id="redT">Endre sett</h3>
   <label class="felt">Kant<select id="rk"></select></label>
