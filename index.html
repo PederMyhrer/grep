@@ -33,6 +33,7 @@
         <canvas id="blokk" role="img" aria-label="3D-modell av treningsblokka. Dra for å snu, trykk på en kant for å velge. Kantene kan også velges med knappene under."></canvas>
         <svg id="viser" aria-hidden="true"><path/><circle r="4.5"/></svg>
         <div id="merke"><strong></strong><span id="kanttype"></span></div>
+        <button id="ekte" hidden>Vis logo og ekte treverk</button>
         <button id="snu" aria-label="Snu blokka"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4l1.7-2M20 20v-5h-5"/></svg></button>
       </div>
       <div class="ark">
@@ -87,6 +88,10 @@
   <div class="pille"><span>Hold i sekunder</span><div id="sek" role="group" aria-label="Hold i sekunder"><button type="button" data-s="5">5</button><button type="button" data-s="7">7</button><button type="button" data-s="10">10</button><button type="button" data-s="15">15</button><button type="button" data-s="20">20</button><button type="button" data-s="30">30</button></div></div>
   <div class="pille"><span>Pause i minutter</span><div id="pau" role="group" aria-label="Pause i minutter"><button type="button" data-p="0">Ingen</button><button type="button" data-p="60">1</button><button type="button" data-p="120">2</button><button type="button" data-p="180">3</button><button type="button" data-p="300">5</button></div></div>
   <button class="knapp">Ferdig</button></form></dialog>
+<dialog id="ekteD" aria-labelledby="eT"><form id="ekteskjema"><h3 id="eT">Vis den ekte blokka</h3>
+  <p class="stille">Lim inn lenken eller bildenøkkelen du fikk. Du gjør dette én gang, så følger bildene med loggen til alle enhetene dine.</p>
+  <label class="felt">Lenke eller nøkkel<input id="ekteN" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><p id="ekteF" class="feil" role="alert" hidden></p>
+  <button class="knapp">Vis bildene</button><button type="button" class="knapp lys" id="ekteL">Avbryt</button></form></dialog>
 <dialog id="rediger" aria-labelledby="redT"><form id="redskjema"><h3 id="redT">Endre sett</h3>
   <label class="felt">Kant<select id="rk"></select></label>
   <div class="to"><label class="felt">Hånd<select id="rh"><option value="V">Venstre</option><option value="H">Høyre</option></select></label><label class="felt">Dato<input id="rd" type="date" required></label></div>

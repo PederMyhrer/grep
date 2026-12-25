@@ -57,6 +57,8 @@ label.kryss { display: flex; gap: 12px; align-items: center; min-height: 44px; c
 #snu svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #demo { background: var(--blekk); color: #fff; font-size: 14px; padding: 9px 20px; text-align: center; }
 
+#ekte { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 22px; background: var(--blekk); color: #fff; font-weight: 600; font-size: 15px; box-shadow: 0 4px 16px rgba(20,24,26,.2); }
+
 /* Tren: panelet */
 .ark { background: var(--flate); border-radius: 22px 22px 0 0; margin-top: -22px; position: relative; padding: 14px 0 12px; }
 .kanter { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 20px; scroll-padding: 0 60px; }

@@ -58,12 +58,8 @@ const VERT = `varying vec3 p, n; void main(){ p = position; n = normal; gl_Posit
 // Bildepunkt for et punkt på modellen. Bildene er 620 px, tatt rett forfra på omtrent 70 cm.
 const FELLES = `
 precision highp float; varying vec3 p, n;
-uniform sampler2D foran, bak, sidebilde, tre; uniform float vri; uniform vec4 valg; uniform float styrke;
-vec2 bilde(vec3 q, float s){ float k = 5.77 * 687. / (700. - s * q.z); vec2 px = vec2(310.3 + s * q.x * k, 309. - q.y * k); return vec2(px.x / 620., 1. - px.y / 620.); }
-vec3 demp(vec3 c, float her){ // alt utenom den valgte kanten tones ned
-  float dy = (p.y - valg.y) * valg.z, naer = smoothstep(-13., -8., dy) * (1. - smoothstep(12., 19., dy)) * (1. - smoothstep(43., 48., abs(p.x))) * her;
-  return mix(c, vec3(dot(c, vec3(.3, .59, .11))) * .35 + .57, .36 * styrke * (1. - naer));
-}`;
+uniform sampler2D foran, bak, sidebilde, tre; uniform float vri; 
+vec2 bilde(vec3 q, float s){ float k = 5.77 * 687. / (700. - s * q.z); vec2 px = vec2(310.3 + s * q.x * k, 309. - q.y * k); return vec2(px.x / 620., 1. - px.y / 620.); }`;
 
 const FRAG_TRE = FELLES + `
 void main(){
@@ -83,7 +79,7 @@ void main(){
     vegg *= mix(mix(.62, 1.04, opp), .82, a.x) * (1. - inne * .012);
     c = mix(foto, vegg, (1. - smoothstep(.3, .8, a.z)) * vri * smoothstep(.6, 2.6, inne));
   }
-  gl_FragColor = vec4(demp(c, step(0., s * valg.x) * (ytre ? 0. : 1.)), 1.);
+  gl_FragColor = vec4(c, 1.);
 }`;
 const FRAG_STEIN = FELLES + `
 uniform sampler2D stein;
@@ -95,12 +91,12 @@ void main(){
     vec3 grov = texture2D(stein, vec2(p.x, dyp + (p.y - KNEKK) * .8) / vec2(88., 44.)).rgb;
     c = grov * (.52 + .62 * max(0., dot(m, normalize(vec3(-.25, .8, .55))))) * (1. - smoothstep(9., 20., dyp) * .38);
   }
-  gl_FragColor = vec4(demp(c, step(0., valg.x)), 1.);
+  gl_FragColor = vec4(c, 1.);
 }`.replaceAll('FRONT', (F - .15).toFixed(2)).replaceAll('KNEKK', (STEIN.bunn + STEIN.front).toFixed(2));
 const FRAG_TAU = FELLES + `uniform sampler2D tau; uniform float knute;
 void main(){ vec2 px = vec2(310.3 + p.x * 5.663, 519. - p.y * 5.663); vec4 c = texture2D(tau, vec2(px.x / 620., 1. - px.y / 230.));
   if (p.y < 52.6 && knute < .5) c = texture2D(sidebilde, vec2(.503 + n.z * .036, .5 + p.y / 105.6));
-  if (knute > .5) { if (c.a < .5) discard; gl_FragColor = vec4(demp(c.rgb, 0.), 1.); } else gl_FragColor = vec4(demp(c.rgb * (.72 + .28 * abs(n.z)), 0.), 1.); }`;
+  if (knute > .5) { if (c.a < .5) discard; gl_FragColor = vec4(c.rgb, 1.); } else gl_FragColor = vec4(c.rgb * (.72 + .28 * abs(n.z)), 1.); }`;
 
 const TAU = [[315, 685], [315, 560], [315, 450], [317, 425], [327, 398], [353, 367], [381, 343.5], [409, 315.5], [437, 287.5], [465, 261.5], [493, 239.5], [521, 219], [549, 201], [577, 192], [605, 193.5], [633, 207], [661, 226.5], [689, 248], [717, 270], [760, 300], [800, 328], [836, 346], [860, 368], [884, 398], [894, 425], [896, 450], [896, 560], [896, 685]];
 
@@ -112,7 +108,7 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
   ren.outputColorSpace = T.LinearSRGBColorSpace; // bildene vises nøyaktig som de er
   ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5));
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(16, 1, 100, 2500), blokk = new T.Group(); scene.add(blokk);
-  const u = { foran: { value: foran }, bak: { value: bak }, sidebilde: { value: sidebilde }, tre: { value: tre }, stein: { value: stein }, vri: { value: 1 }, valg: { value: new T.Vector4(1, 0, 1, 20) }, styrke: { value: 0 } };
+  const u = { foran: { value: foran }, bak: { value: bak }, sidebilde: { value: sidebilde }, tre: { value: tre }, stein: { value: stein }, vri: { value: 1 }, };
   const mat = f => new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: f, uniforms: u, side: T.DoubleSide });
   blokk.add(new T.Mesh(kropp(), mat(FRAG_TRE)));
 
@@ -153,7 +149,7 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
   let slutt = false, yaw = -1.2, pitch = .1, my = 0, mp = 0, valgt = null, styrke = 0, gar = false, sist = 0, drar = false, fart = 0;
   const mal = new T.Color(), rolig = matchMedia('(prefers-reduced-motion: reduce)'), pkt = new T.Vector3();
   const tegn = () => {
-    blokk.rotation.set(pitch, yaw, 0); u.styrke.value = styrke; strekk(1 - (1 - styrke) ** 3);
+    blokk.rotation.set(pitch, yaw, 0); strekk(1 - (1 - styrke) ** 3);
     const v = Math.acos(Math.min(1, Math.abs(Math.cos(yaw)) * Math.cos(pitch))); u.vri.value = Math.min(1, Math.max(0, (v - .05) / .15));
     ren.render(scene, cam);
     if (flyttet && valgt) { pkt.copy(strek.position); pkt.x = -Math.sign(strek.position.z) * lengde / 2; blokk.localToWorld(pkt).project(cam); flyttet((pkt.x + 1) / 2 * canvas.clientWidth, (1 - pkt.y) / 2 * canvas.clientHeight, Math.cos(yaw) * strek.position.z > 0); }
@@ -189,8 +185,8 @@ export async function lagBlokk(canvas, { velg, flyttet, bilder = f => 'materiale
       mal.setStyle(f, T.LinearSRGBColorSpace);
       if (id !== valgt) {
         valgt = id; const [li, o] = KANT[id], l = LOMMER[li], m = (l.side > 0 ? 0 : Math.PI) + HVILE;
-        styrke = 0; farge.copy(mal); u.valg.value.set(l.side, l.y + o * l.h / 2, o, l.d); lengde = id === '20s' ? 77 : l.w - 2 * l.r + 7;
-        if (id === '20s') { strek.position.set(0, STEIN.bunn + STEIN.front + .3, F - .1); u.valg.value.y += 6; } else strek.position.set(0, l.y + o * (l.h / 2 + 1), l.side * (F - .9));
+        styrke = 0; farge.copy(mal); lengde = id === '20s' ? 77 : l.w - 2 * l.r + 7;
+        if (id === '20s') { strek.position.set(0, STEIN.bunn + STEIN.front + .3, F - .1); } else strek.position.set(0, l.y + o * (l.h / 2 + 1), l.side * (F - .9));
         my = m + Math.round((yaw - m) / (2 * Math.PI)) * 2 * Math.PI; mp = o < 0 ? .34 : -.3;
       }
       start();

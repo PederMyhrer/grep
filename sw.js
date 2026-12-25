@@ -1,5 +1,5 @@
 // Gjør at appen åpner uten nett. Nett først, så lagret kopi.
-const NAVN = 'grep-1';
+const NAVN = 'grep-2';
 const FILER = ['./', 'style.css', 'app.js', 'lager.js', 'blokk.js', 'materialer/foran.webp', 'materialer/bak.webp', 'materialer/side.webp', 'materialer/tre.webp', 'materialer/tau.webp', 'materialer/stein.webp', 'manifest.webmanifest', 'ikon-192.png', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'fonts/schibsted-grotesk-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAVN).then(c => c.addAll(FILER)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('grep-') && n !== NAVN).map(n => caches.delete(n)))).then(() => self.clients.claim())));

@@ -50,6 +50,7 @@ function valg() {
   $('merke').firstElementChild.textContent = kant(v.k)[1] + ' mm'; $('kanttype').textContent = kant(v.k)[2][0].toUpperCase() + kant(v.k)[2].slice(1);
   for (const b of $('hender').children) { const l = sett(v.k, b.dataset.h), r = best(l); b.lastElementChild.textContent = l.length ? `Sist ${tall(l.at(-1).kg)}${r ? `, rekord ${tall(r.kg)}` : ''}` : 'Ikke prøvd'; }
   $('start').textContent = `Start ${v.s} sekunder`;
+  $('ekte').hidden = DEMO || !lager.data || !!lager.data.bilder;
   blokk?.vis(v.k, FARGE[v.h]); regn();
 }
 function regn() {
@@ -186,7 +187,13 @@ function visSide(anim) {
 }
 for (const b of alleI('.faner button')) b.onclick = () => { if (location.hash !== '#' + b.dataset.v) location.hash = b.dataset.v; };
 $('tilTren').onclick = () => location.hash = 'tren';
-addEventListener('hashchange', () => { if (lager.data) visSide(true); });
+addEventListener('hashchange', async () => {
+  if (location.hash.startsWith('#bilder=')) { // lenken åpnet mens appen allerede er oppe
+    let k = null; try { k = finnNokkel(location.hash); } catch {} history.replaceState(null, '', location.pathname);
+    if (k && !lager.data) lenkenokkel = k; else if (k) try { await brukBilder(k); } catch { toast('Bildenøkkelen passer ikke.'); }
+  }
+  if (lager.data) visSide(true);
+});
 
 /* ---------- Endre sett ---------- */
 let red = null; const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -214,7 +221,10 @@ $('byttskjema').onsubmit = async e => {
   e.preventDefault(); if (DEMO) return; const [g, a, b] = ['g', 'n1', 'n2'].map(i => $(i).value); const f = svakt(a, b); if (f) return toast(f);
   try { await lager.byttPassord(g, a); e.target.reset(); toast('Passordet er byttet.'); } catch (x) { toast(x.message === 'synk' ? 'Får ikke synket nå. Prøv igjen når du er på nett.' : 'Det nåværende passordet stemmer ikke.'); }
 };
-$('bildeskjema').onsubmit = async e => { e.preventDefault(); const k = $('bnokkel').value.trim(); if (!k) return; try { await brukBilder(k); $('bnokkel').value = ''; visMer(); toast('Modellen bruker nå bildene.'); } catch { toast('Bildenøkkelen passer ikke.'); } };
+$('ekte').onclick = () => { $('ekteF').hidden = true; $('ekteN').value = ''; $('ekteD').showModal(); };
+$('ekteL').onclick = () => $('ekteD').close();
+$('ekteskjema').onsubmit = async e => { e.preventDefault(); try { await brukBilder(finnNokkel($('ekteN').value)); $('ekteD').close(); $('ekteN').value = ''; } catch (x) { $('ekteF').textContent = x instanceof TypeError || x.message === 'mangler' ? 'Får ikke hentet bildene. Sjekk at du er på nett.' : 'Nøkkelen passer ikke. Kopier hele lenken og prøv igjen.'; $('ekteF').hidden = false; } };
+$('bildeskjema').onsubmit = async e => { e.preventDefault(); const k = $('bnokkel').value.trim(); if (!k) return; try { await brukBilder(finnNokkel(k)); $('bnokkel').value = ''; visMer(); toast('Modellen bruker nå bildene.'); } catch { toast('Bildenøkkelen passer ikke.'); } };
 $('kopier').onclick = async () => { $('dtxt').value = JSON.stringify(logg); try { await navigator.clipboard.writeText($('dtxt').value); toast('Loggen er kopiert.'); } catch { $('dtxt').select(); toast('Marker teksten og kopier den selv.'); } };
 $('hent').onclick = () => { try { const har = new Set(logg.map(e => e.id)), inn = JSON.parse($('dtxt').value).map(rens).filter(e => e && !har.has(e.id)); inn.forEach(e => lager.sett(e)); hentSett(); oppdater(); $('dtxt').value = ''; toast(`Hentet inn ${inn.length} sett.`); } catch { toast('Teksten er ikke en logg fra Grep.'); } };
 
@@ -229,7 +239,9 @@ async function lag3D(bilder) {
   if (blokk) { const n = c.cloneNode(); blokk.stopp(); blokk = null; c.replaceWith(n); c = n; }
   const b = await modul.lagBlokk(c, { velg: velgKant, flyttet, bilder }); blokk = b; window.__blokk = b; b.vis(v.k, FARGE[v.h]);
 }
-async function brukBilder(k) { const f = await aapneBilder(k); if (lager.data.bilder !== k) { lager.data.bilder = k; if (!DEMO) lager.merk(); } await lag3D(f); }
+// Godtar både hele lenken og bare nøkkelen
+function finnNokkel(s) { const t = s.trim(), m = t.match(/#bilder=([\w-]{43})/) || t.match(/^([\w-]{43})$/); if (!m) throw new Error('nokkel'); return m[1]; }
+async function brukBilder(k) { const f = await aapneBilder(k); if (lager.data.bilder !== k) { lager.data.bilder = k; if (!DEMO) lager.merk(); } $('ekte').hidden = true; await lag3D(f); }
 
 /* ---------- Åpne og låse ---------- */
 const VANLIGE = /^(.)\1+$|^(passord|password|123456|qwerty|grep)/i;
