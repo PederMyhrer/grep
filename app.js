@@ -73,21 +73,11 @@ function regn() {
   $('oppsett').firstElementChild.innerHTML = `${!paaBlokk() ? '' : v.r === 1 ? '<b>Skiver</b>' : `<b>Trinse ${v.r}:1</b>, ${tall(iFingre())} kg i fingrene`}${paaBlokk() ? ', ' : ''}<b>${v.p ? `${v.p / 60} min` : 'ingen'}</b> pause`;
   $('regnestykke').textContent = v.r === 1 ? 'Vekta du løfter er vekta fingrene holder.' : `${tall(v.vis)} kg på apparatet gir omtrent ${tall(iFingre())} kg i fingrene. Det er det som logges.`;
 }
-// Figuren til øvelsen, fra bildepakken. Skiva viser vekta som er valgt. Uten nøkkelen har Enarmsheng en egen reserve
-let pakke = null, rute = 0, film = null, forlastet = new Set();
-function visFigur(i = rute) {
-  const F = OVELSER[v.o].figur?.(iFingre()), svg = $('figur'), [bilde, tekst] = svg.children; rute = F && i < F.bilder.length ? i : 0; if (!F) return svg.toggleAttribute('hidden', true);
-  let u = pakke?.(F.bilder[rute]), boks = F.boks; const egen = !u && v.o === 'heng'; if (egen) { u = 'materialer/heng.webp'; boks = [440, 760]; } svg.toggleAttribute('hidden', !u); if (!u) return;
-  for (const f of F.bilder) { const x = pakke?.(f); if (x && !forlastet.has(x)) { forlastet.add(x); new Image().src = x; } }
-  svg.setAttribute('viewBox', `0 0 ${boks[0]} ${boks[1]}`); bilde.setAttribute('width', boks[0]); bilde.setAttribute('height', boks[1]); if (bilde.getAttribute('href') !== u) bilde.setAttribute('href', u);
-  const S = !egen && F.skive?.[rute], t = S ? `${tall(iFingre())} KG` : ''; tekst.textContent = t;
-  if (S) { const snudd = hh() === 'H'; tekst.setAttribute('font-size', S[2] * Math.min(1, 5.4 / t.length)); tekst.setAttribute('transform', `translate(${S[0]} ${S[1]}) scale(${snudd ? -1 : 1} 1)`); }
-  svg.setAttribute('aria-label', v.o === 'pull' ? 'Mann som tar pullups' : 'Mann som henger i en stang med én arm');
-}
-// Figuren tar én pullup når du logger
-function spill() {
-  clearInterval(film); rute = 0; if (!pakke || matchMedia('(prefers-reduced-motion: reduce)').matches) return visFigur(); const R = [1, 2, 2, 2, 1, 0]; let n = 0;
-  film = setInterval(() => { if (n >= R.length || (OVELSER[v.o].figur?.(0).bilder.length || 0) < 3) { clearInterval(film); return visFigur(0); } visFigur(R[n++]); }, 150);
+// Figuren til øvelsen, fra bildepakken, med eller uten skive. Uten nøkkelen har Enarmsheng en egen reserve
+let pakke = null;
+function visFigur() {
+  const F = OVELSER[v.o].figur, u = F && (pakke?.(F(iFingre())) || (v.o === 'heng' ? 'materialer/heng.webp' : '')), f = $('figur'); f.hidden = !u; if (!u) return;
+  if (f.getAttribute('src') !== u) f.src = u; f.alt = v.o === 'pull' ? 'Mann som tar pullups' : 'Mann som henger i en stang med én arm';
 }
 function visReps() {
   if (document.activeElement !== $('reps')) $('reps').value = v.a; const l = sett(kk(), hh(), v.o), q = l.filter(e => e.kg === iFingre()), b = Math.max(0, ...q.map(e => e.a)), x = l.at(-1);
@@ -105,7 +95,7 @@ function settVekt(kg, fra) {
 function bredKg() { $('kg').style.width = Math.max(1.1, [...$('kg').value].reduce((n, c) => n + (c === ',' || c === '.' ? .25 : c === '1' ? .5 : .64), .14)) + 'em'; }
 // Henter forrige vekt når du bytter kant. Bytter du bare hånd, blir vekta stående
 function husk() { const s = sett(kk(), hh(), v.o).at(-1) || sett(kk(), v.h === 'V' ? 'H' : 'V', v.o).at(-1); if (s?.a) v.a = s.a; if (s) settVekt(s.kg * rr()); else if (!paaBlokk()) settVekt(0); }
-function velgOvelse(o) { if (o === v.o) return; v.o = o; clearInterval(film); rute = 0; husk(); stoppPause(); oppdater(); midtstill('kanter'); }
+function velgOvelse(o) { if (o === v.o) return; v.o = o; husk(); stoppPause(); oppdater(); midtstill('kanter'); }
 function velgKant(k) { if (k === v.k) return; v.k = k; husk(); oppdater(); midtstill('kanter'); midtstill('kanter2'); }
 paa('ovelser', d => velgOvelse(d.o)); paa('kanter', d => velgKant(d.k)); paa('kanter2', d => velgType(d.k));
 paa('hender', d => { v.h = d.h; valg(); });
@@ -129,7 +119,7 @@ function toast(tekst, angre) {
 }
 function loggSett(sek, medPause) {
   const e = { id: nyId(), ...(!paaBlokk() && { o: v.o }), k: kk(), h: hh(), kg: iFingre(), r: rr(), ...(harReps() ? { a: v.a } : { s: sek }), t: Date.now() };
-  lager.sett(e); hentSett(); const f = slaatt().get(e.id); if (e.h !== 'B') v.h = e.h === 'V' ? 'H' : 'V'; oppdater(); if (e.a) spill(); if (medPause) startPause(); else stoppPause();
+  lager.sett(e); hentSett(); const f = slaatt().get(e.id); if (e.h !== 'B') v.h = e.h === 'V' ? 'H' : 'V'; oppdater(); if (medPause) startPause(); else stoppPause();
   toast(f ? `Ny rekord, ${e.a ? `${mengde(e)}${e.kg ? ` × ${e.a}` : ''}` : mengde(e)}. Opp ${opp(e, f)}.` : e.a ? `${e.a} ${e.a === 1 ? 'rep' : 'reps'} ${e.kg ? `med ${tall(e.kg)} kg` : 'uten vekt'}` : `${HAND[e.h]}: ${tall(e.kg)} kg i ${tall(e.s)} s`, () => { if (e.h !== 'B') v.h = e.h; stoppPause(); fjern(e); if (hvilken(e) === v.o) settVekt(e.kg * rr()); });
 }
 $('idag').addEventListener('click', e => { if (e.target.closest('#seOkt')) location.hash = 'okt-' + iso(Date.now()); });
@@ -410,7 +400,7 @@ function flyttet(x, y, synlig) {
 }
 let modul;
 async function lag3D(bilder) {
-  pakke = bilder; visFigur();
+  pakke = bilder; visFigur(); if (bilder) for (const o of Object.values(OVELSER)) if (o.figur) for (const kg of [0, 1]) { const u = bilder(o.figur(kg)); if (u) new Image().src = u; } // klare til første bytte
   modul ??= await import('./blokk.js'); let c = $('blokk');
   if (blokk) { const n = c.cloneNode(); blokk.stopp(); blokk = null; c.replaceWith(n); c = n; }
   const b = await modul.lagBlokk(c, { velg: velgKant, flyttet, bilder }); blokk = b; window.__blokk = b; b.vis(v.k, FARGE[v.h]);
@@ -465,7 +455,7 @@ aapne();
 
 /* ---------- Oppdatering ---------- */
 // Ikonet på hjemskjermen hentes ofte fram fra minnet uten å lastes på nytt. Derfor spør appen selv etter ny versjon
-const VERSJON = 16, DATO = '1. januar 2027'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
+const VERSJON = 17, DATO = '1. januar 2027'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
 // Sier fra én gang etter en oppdatering
 function meldOppdatert() { try { const f = localStorage.getItem('grep.versjon'); localStorage.setItem('grep.versjon', VERSJON); if (f !== String(VERSJON) && (f || Object.keys(lager.data.sett).length)) toast(`Oppdatert til versjon ${VERSJON}.`); } catch {} }
 let reg = null, nyKlar = false, forste = false; // forste: første installasjon er ferdig
