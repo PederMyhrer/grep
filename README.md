@@ -19,6 +19,7 @@ Uten token kan du fortsatt logge, men settene blir liggende på enheten til toke
 |---|---|
 | `index.html`, `style.css` | Siden og utseendet |
 | `app.js` | Skjermbilder, logging, tidtaker og grafer |
+| `ovelser.js` | Øvelsene og hva et sett kan inneholde |
 | `statistikk.js` | Regnestykkene bak Fremgang |
 | `program.js`, `live.js` | Øktene, forslag til vekt og liveøkta |
 | `laer.js` | Artikler og figurer under Lær |

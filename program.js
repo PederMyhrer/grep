@@ -1,15 +1,9 @@
 // Øktene, forslag til belastning og oppskriften på hva som skjer i hvilken rekkefølge.
 // Metodene følger prinsippene i Beastmaking av Ned Feehally, skrevet om og tilpasset løfteblokk.
+import { GREP, hvilken, BLOKK } from './ovelser.js';
 import { klasse } from './statistikk.js';
+export { GREP };
 
-export const GREP = {
-  h: ['Halv crimp', 'Omtrent 90 grader i det midterste leddet. Lillefingeren kan være rett.'],
-  a: ['Åpen hånd', 'Fire fingre, lite bøy. Heng på putene, ikke klem.'],
-  t: ['Fremre tre', 'Pekefinger, langfinger og ringfinger. Lillefingeren henger fri.'],
-  b: ['Bakre tre', 'Langfinger, ringfinger og lillefinger. Start veldig lett, dette er uvant.'],
-  f: ['Full crimp', 'Alle fingrene godt bøyd. La tommelen være, det sparer huden.'],
-  k: ['Knip', 'Hele blokka mellom tommelen og fingrene. Klem, ikke heng.'],
-};
 // Måter å holde på. sek: holdetid, hvile: sekunder etter at begge hender er ferdige, del: andel av tyngste korte hold
 export const METODER = {
   kort: { navn: 'Kort og tungt', sek: 10, maks: 5, hvile: 150, del: .9 },
@@ -86,7 +80,8 @@ export function metodeAv(e) {
 }
 const rund = kg => Math.max(.5, Math.round(kg * 2) / 2), DEL = { kort: 1, lang: .8, rep: .65, sene: .55 }, KANTDEL = { '20s': 1, '20t': 1, '15i': .9, '15f': .82, '10i': .66, '10f': .55, '6i': .42, '6f': .34 };
 // Forslag til vekt i fingrene. Klarte du alt sist, øker den litt. Glapp det flere ganger, går den ned
-export function forslag(logg, m, k, g) {
+export function forslag(alle, m, k, g) {
+  const logg = alle.filter(e => hvilken(e) === BLOKK);
   const M = METODER[m], lik = logg.filter(e => metodeAv(e) === m && e.k === k && (e.g || 'h') === g);
   if (lik.length) {
     const x = dag(Math.max(...lik.map(e => e.t))), s = lik.filter(e => dag(e.t) === x), kg = Math.max(...s.map(e => e.kg)), tunge = s.filter(e => e.kg === kg), glapp = tunge.filter(e => e.s < (m === 'kort' || m === 'vekk' ? 5 : M.sek * .95) || (M.runder && (e.n || 1) < M.runder)).length, helt = tunge.every(e => e.s >= M.sek && (!M.runder || e.n >= M.runder)) && tunge.length >= 2;
