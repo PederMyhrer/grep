@@ -39,6 +39,13 @@ export const OVELSER = {
     klasser: { kort: 'Korte, 5 til 12 s', lang: 'Lange, 13 til 29 s', sene: 'Senehold, 30 s og opp', rep: 'Repeaters' },
     klasse: e => e.n > 1 ? 'rep' : e.s < 5 ? '' : e.s <= 12.5 ? 'kort' : e.s < 30 ? 'lang' : 'sene',
   },
+  // Henger i stanga med én arm og holder vekta i den andre hånda. h er armen som henger, og 0 kg er heng uten ekstra vekt
+  heng: {
+    navn: 'Enarmsheng', typeNavn: 'Arm', kgNavn: 'Ekstra vekt i kilo', hender: ['V', 'H'], typer: [{ id: 'heng', navn: '' }],
+    felt: { kg: [0, 200], s: [.1, 3600] }, maal: 'kg', bilde: 'heng.webp',
+    klasser: { kort: 'Korte, 5 til 12 s', lang: 'Lange, 13 til 29 s', sene: '30 s og opp' },
+    klasse: e => e.s < 5 ? '' : e.s <= 12.5 ? 'kort' : e.s < 30 ? 'lang' : 'sene',
+  },
 };
 
 export const hvilken = e => e.o || BLOKK;

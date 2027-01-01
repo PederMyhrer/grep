@@ -33,6 +33,7 @@
     <div id="v-tren">
       <div class="studio">
         <canvas id="blokk" role="img" aria-label="3D-modell av treningsblokka. Dra for å snu, trykk på en kant for å velge. Kantene kan også velges med knappene under."></canvas>
+        <img id="figur" alt="Mann som henger i en stang med én arm og holder en vekt i den andre hånda" hidden>
         <svg id="viser" aria-hidden="true"><path/><circle r="4.5"/></svg>
         <div id="merke"><strong></strong><span id="kanttype"></span></div>
         <button id="ekte" hidden>Vis logo og ekte treverk</button>
@@ -40,6 +41,7 @@
         <button id="snu" aria-label="Snu blokka"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4l1.7-2M20 20v-5h-5"/></svg></button>
       </div>
       <div class="ark">
+        <div class="ovelser" id="ovelser" role="group" aria-label="Øvelse"></div>
         <div class="kanter" id="kanter" role="group" aria-label="Kant"></div>
         <div class="inn">
           <div class="hender" id="hender" role="group" aria-label="Hånd"><button data-h="V">Venstre<small></small></button><button data-h="H">Høyre<small></small></button></div>
@@ -119,7 +121,7 @@
 <div id="toast" role="status" hidden><span></span><button>Angre</button></div>
 
 <dialog id="oppsettD" aria-labelledby="oT"><form method="dialog"><h3 id="oT">Oppsett</h3>
-  <div class="pille"><span>Utstyr</span><div id="utstyr" role="group" aria-label="Utstyr"><button type="button" data-r="1">Skiver</button><button type="button" data-r="2">2:1</button><button type="button" data-r="3">3:1</button><button type="button" data-r="4">4:1</button></div></div>
+  <div class="pille" id="utstyrL"><span>Utstyr</span><div id="utstyr" role="group" aria-label="Utstyr"><button type="button" data-r="1">Skiver</button><button type="button" data-r="2">2:1</button><button type="button" data-r="3">3:1</button><button type="button" data-r="4">4:1</button></div></div>
   <p class="stille" id="regnestykke"></p>
   <div class="pille"><span>Hold i sekunder</span><div id="sek" role="group" aria-label="Hold i sekunder"><button type="button" data-s="5">5</button><button type="button" data-s="7">7</button><button type="button" data-s="10">10</button><button type="button" data-s="15">15</button><button type="button" data-s="20">20</button><button type="button" data-s="30">30</button></div></div>
   <div class="pille"><span>Pause i minutter</span><div id="pau" role="group" aria-label="Pause i minutter"><button type="button" data-p="0">Ingen</button><button type="button" data-p="60">1</button><button type="button" data-p="120">2</button><button type="button" data-p="180">3</button><button type="button" data-p="300">5</button></div></div>
@@ -130,9 +132,10 @@
   <button class="knapp">Vis bildene</button><button type="button" class="knapp lys" id="ekteL">Avbryt</button></form></dialog>
 <dialog id="leggD" aria-labelledby="lT"><form id="leggskjema"><h3 id="lT"></h3>
   <label class="felt" id="lDL">Dato<input id="lD" type="date" required></label>
-  <label class="felt">Kant<select id="lK"></select></label>
+  <label class="felt">Øvelse<select id="lO"></select></label>
+  <label class="felt" id="lKL">Kant<select id="lK"></select></label>
   <div class="pille"><div id="lH" role="group" aria-label="Hånd"><button type="button" data-h="B">Begge</button><button type="button" data-h="V">Venstre</button><button type="button" data-h="H">Høyre</button></div></div>
-  <div class="to"><label class="felt">Sett per hånd<input id="lN" inputmode="numeric" autocomplete="off" required></label><label class="felt">Kilo<input id="lKg" inputmode="decimal" autocomplete="off" required></label><label class="felt">Sekunder<input id="lS" inputmode="decimal" autocomplete="off" required></label><label class="felt">Utstyr<select id="lR"><option value="1">Skiver</option><option value="2">2:1</option><option value="3">3:1</option><option value="4">4:1</option></select></label></div>
+  <div class="to"><label class="felt">Sett per hånd<input id="lN" inputmode="numeric" autocomplete="off" required></label><label class="felt"><span id="lKgT">Kilo</span><input id="lKg" inputmode="decimal" autocomplete="off" required></label><label class="felt">Sekunder<input id="lS" inputmode="decimal" autocomplete="off" required></label><label class="felt" id="lRL">Utstyr<select id="lR"><option value="1">Skiver</option><option value="2">2:1</option><option value="3">3:1</option><option value="4">4:1</option></select></label></div>
   <p id="lF" role="status" class="stille">Hånda bytter av seg selv etter hvert sett.</p>
   <button class="knapp">Logg</button><button type="button" class="knapp lys" id="lFerdig">Ferdig</button></form></dialog>
 <dialog id="datoD" aria-labelledby="dT"><form id="datoskjema"><h3 id="dT">Endre dato på økta</h3><p class="stille">Alle settene flyttes. Finnes det en økt på datoen fra før, slås de sammen.</p><label class="felt">Ny dato<input id="dD" type="date" required></label><button class="knapp">Flytt økta</button><button type="button" class="knapp lys" id="dA">Avbryt</button></form></dialog>
