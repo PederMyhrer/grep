@@ -42,17 +42,25 @@ export const OVELSER = {
   // Henger i stanga med én arm og holder vekta i den andre hånda. h er armen som henger, og 0 kg er heng uten ekstra vekt
   heng: {
     navn: 'Enarmsheng', typeNavn: 'Arm', kgNavn: 'Ekstra vekt i kilo', hender: ['V', 'H'], typer: [{ id: 'heng', navn: '' }],
-    felt: { kg: [0, 200], s: [.1, 3600] }, maal: 'kg', bilde: 'heng.webp',
+    felt: { kg: [0, 200], s: [.1, 3600] }, maal: 'kg', ekstra: true, figur: kg => ({ boks: [930, 1350], bilder: [kg ? 'hb.webp' : 'ha.webp'], skive: kg ? [[312, 1052, 44]] : null }), // ekstra: kilo kommer oppå kroppsvekta, så prosent ville overdrevet
     klasser: { kort: 'Korte, 5 til 12 s', lang: 'Lange, 13 til 29 s', sene: '30 s og opp' },
     klasse: e => e.s < 5 ? '' : e.s <= 12.5 ? 'kort' : e.s < 30 ? 'lang' : 'sene',
+  },
+  // To mål på én gang: hvor mange reps og hvor mye ekstra vekt. Uten vekt følges repsene, med vekt følges kiloene for omtrent like mange reps
+  pull: {
+    navn: 'Pullups', typeNavn: 'Type', kgNavn: 'Ekstra vekt i kilo', hender: ['B'], typer: [{ id: 'pull', navn: '' }],
+    felt: { kg: [0, 200], a: [1, 100] }, maal: e => e.kg > 0 ? 'kg' : 'a', toMaal: true, ekstra: true, figur: kg => ({ boks: [1060, 1990], bilder: [0, 1, 2].map(i => `p${kg ? 'b' : 'a'}${i}.webp`), skive: kg ? [[544, 1452, 54], [522, 1338, 54], [530, 1137, 54]] : null }), // tre posisjoner, nederst til øverst
+    klasser: { uten: 'Uten vekt', r3: 'Med vekt, 1 til 3 reps', r6: 'Med vekt, 4 til 6 reps', r10: 'Med vekt, 7 til 10 reps', r11: 'Med vekt, 11 reps og opp' },
+    klasse: e => !e.kg ? 'uten' : e.a <= 3 ? 'r3' : e.a <= 6 ? 'r6' : e.a <= 10 ? 'r10' : 'r11',
   },
 };
 
 export const hvilken = e => e.o || BLOKK;
 export const ovelse = e => OVELSER[hvilken(e)];
 export const typen = e => ovelse(e).typer.find(t => t.id === e.k);
-export const verdi = e => e[ovelse(e).maal];
-export const enhet = e => ENHET[ovelse(e).maal];
+export const maalet = e => { const m = ovelse(e).maal; return typeof m === 'function' ? m(e) : m; };
+export const verdi = e => e[maalet(e)];
+export const enhet = e => ENHET[maalet(e)];
 // «20 mm stein» for blokka. Andre øvelser får med navnet sitt foran
 export const fulltNavn = e => { const o = ovelse(e), t = typen(e).navn; return hvilken(e) === BLOKK ? t : t ? `${o.navn}, ${t}` : o.navn; };
 export const kortNavn = e => hvilken(e) === BLOKK ? typen(e).kort : fulltNavn(e);

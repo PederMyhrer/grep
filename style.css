@@ -8,7 +8,7 @@
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--flate); }
 body { margin: 0; color: var(--blekk); font: 400 16px/1.45 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
-body[data-h="H"] { --hand: var(--H); }
+body[data-h="H"] { --hand: var(--H); } body[data-h="B"] { --hand: #14181a; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--blekk); outline-offset: 2px; }
@@ -48,9 +48,10 @@ label.kryss { display: flex; gap: 12px; align-items: center; min-height: 44px; c
 /* Tren: blokka */
 .studio { background: var(--studio); position: relative; padding-bottom: 22px; }
 #blokk { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; display: block; width: 100%; height: clamp(210px, 33dvh, 330px); touch-action: pan-y; cursor: grab; }
-#figur { display: block; width: 100%; height: clamp(210px, 33dvh, 330px); object-fit: contain; object-position: 50% 0; padding: 6px 24px 4px 50%; transition: transform .28s cubic-bezier(.3, .7, .3, 1); transform-origin: calc(75% - 12px) 0; pointer-events: none; }
+#figur { display: block; width: 50%; margin-left: 50%; height: clamp(210px, 33dvh, 330px); padding: 6px 12px 4px; transition: transform .28s cubic-bezier(.3, .7, .3, 1); pointer-events: none; }
+#figur text { fill: #f2f3f1; font-weight: 700; letter-spacing: -.01em; }
 #figur.snudd { transform: scaleX(-1); }
-[data-o=heng] .studio > :is(#blokk, #viser, #snu, #ekte) { display: none; }
+body:not([data-o=blokk]) .studio > :is(#blokk, #viser, #snu, #ekte) { display: none; }
 @media (prefers-reduced-motion: reduce) { #figur { transition: none; } }
 #viser { position: absolute; inset: 0; pointer-events: none; overflow: visible; width: 100%; height: 100%; }
 #viser path { fill: none; stroke: var(--hand); stroke-width: 1.5; } #viser circle { fill: var(--hand); stroke: #fff; stroke-width: 2; }
@@ -84,6 +85,13 @@ body[data-h="H"] .hender::before { transform: translateX(100%); }
 .hender button { position: relative; height: 54px; line-height: 1.2; font-weight: 650; transition: color .18s; }
 .hender small { display: block; font-size: 13px; font-weight: 400; color: var(--dempet); transition: color .18s; }
 .hender [aria-pressed="true"], .hender [aria-pressed="true"] small { color: #fff; }
+.reps { display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; background: var(--felt); border-radius: 16px; padding: 4px; margin-top: 12px; }
+.reps button { height: 54px; border-radius: 13px; background: #fff; display: grid; place-items: center; } .reps button:active { background: var(--linje); } .reps svg { width: 18px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.reps label { text-align: center; line-height: 1.2; cursor: text; } .reps label span { font-size: 20px; font-weight: 650; } .reps small { display: block; font-size: 13px; color: var(--dempet); }
+.reps input { width: 2.1em; border: 0; background: none; padding: 0; text-align: right; font-size: 24px; font-weight: 650; border-radius: 6px; }
+.rpv { display: grid; grid-template-columns: 84px 1fr auto; gap: 12px; align-items: center; width: 100%; min-height: 48px; border-bottom: 1px solid var(--linje); text-align: left; font-weight: 500; } .rpv i { display: block; height: 12px; min-width: 4px; border-radius: 0 4px 4px 0; background: var(--blekk); } .rpv small { font-size: 14px; color: var(--dempet); font-weight: 400; }
+.rekrad b { white-space: nowrap; }
+.handling > .alene { grid-template-columns: 1fr; }
 .tall { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .tall button { width: 52px; height: 52px; border-radius: 50%; background: var(--felt); display: grid; place-items: center; }
 .tall button:active { background: var(--linje); }
@@ -229,7 +237,7 @@ dialog form { display: grid; gap: 16px; }
   #app { padding: 0 0 0 92px; }
   .faner { inset: 0 auto 0 0; width: 92px; height: auto; padding: 24px 0; border: 0; border-right: 1px solid var(--linje); grid-template: repeat(5, 76px) / 1fr; }
   #v-tren { display: grid; grid-template-columns: 1.2fr 1fr; height: 100vh; }
-  .studio { height: 100vh; padding: 0; } #blokk, #figur { height: 100%; } #figur { padding: 40px; object-position: 50% 40%; transform-origin: 50% 0; } #merke { left: 40px; top: 36px; } #merke strong { font-size: 46px; } #snu { right: 28px; top: 28px; }
+  .studio { height: 100vh; padding: 0; } #blokk, #figur { height: 100%; } #figur { width: 100%; margin: 0; padding: 110px 40px 40px; } #merke { left: 40px; top: 36px; } #merke strong { font-size: 46px; } #snu { right: 28px; top: 28px; }
   #demo { position: absolute; z-index: 9; bottom: 0; left: 92px; right: 45%; }
   .ark { margin: 0; border-radius: 0; padding: 34px 8px 0; overflow-y: auto; height: 100vh; } .kanter { flex-wrap: wrap; max-width: 560px; margin: 0 auto; } .hender, .tall { margin-top: 24px; }
   .tall input { font-size: 100px; height: 104px; }

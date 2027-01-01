@@ -42,13 +42,13 @@ function hentSett() { logg = Object.values(lager.data.sett).map(rens).filter(Boo
 const skriv_ = e => lager.sett({ ...lager.data.sett[e.id], ...e });
 function lagre(e) { skriv_(e); hentSett(); oppdater(); }
 function fjern(e) { lager.slett(e.id); hentSett(); oppdater(); }
-const teller = e => st.klasse(e) !== '', tid = e => `${e.n ? `${e.n} × ` : ''}${tall(e.s)} s`, mengde = e => `${tall(verdi(e))} ${enhet(e)}`, resten = e => Object.keys(ov.ovelse(e).felt).filter(f => f !== ov.ovelse(e).maal).map(f => f === 's' ? tid(e) : f === 'a' ? `${e.a} reps` : `${tall(e.kg)} kg`).join(', '), grepTekst = e => e.g && !'hk'.includes(e.g) ? `, ${GREP[e.g][0].toLowerCase()}` : '', sett = (k, h, o = BLOKK) => logg.filter(e => hvilken(e) === o && e.k === k && e.h === h), best = l => l.filter(teller).reduce((m, e) => !m || verdi(e) > verdi(m) ? e : m, null);
+const teller = e => st.klasse(e) !== '', tid = e => `${e.n ? `${e.n} × ` : ''}${tall(e.s)} s`, mengde = e => `${tall(verdi(e))} ${enhet(e)}`, resten = e => Object.keys(ov.ovelse(e).felt).filter(f => f !== ov.maalet(e)).map(f => f === 's' ? tid(e) : f === 'a' ? `${e.a} reps` : e.kg ? `${tall(e.kg)} kg` : 'uten vekt').join(', '), grepTekst = e => e.g && !'hk'.includes(e.g) ? `, ${GREP[e.g][0].toLowerCase()}` : '', sett = (k, h, o = BLOKK) => logg.filter(e => hvilken(e) === o && e.k === k && e.h === h), best = l => l.filter(teller).reduce((m, e) => !m || verdi(e) > verdi(m) ? e : m, null);
 
 /* ---------- Valg ---------- */
-const v = { o: BLOKK, k: '20s', h: 'V', vis: 20, r: 1, s: 10, p: 120 };
+const v = { o: BLOKK, k: '20s', h: 'V', vis: 20, r: 1, s: 10, a: 5, p: 120 };
 let blokk = null;
 // Trinse finnes bare på løfteblokka. De andre øvelsene bruker ren vekt
-const paaBlokk = () => v.o === BLOKK, kk = () => paaBlokk() ? v.k : OVELSER[v.o].typer[0].id, rr = () => paaBlokk() ? v.r : 1, minst = () => OVELSER[v.o].felt.kg[0] === 0 ? 0 : .5, hva = () => paaBlokk() ? navn(v.k) : ov.fulltNavn({ o: v.o, k: kk() });
+const paaBlokk = () => v.o === BLOKK, kk = () => paaBlokk() ? v.k : OVELSER[v.o].typer[0].id, rr = () => paaBlokk() ? v.r : 1, minst = () => OVELSER[v.o].felt.kg[0] === 0 ? 0 : .5, harReps = () => !!OVELSER[v.o].felt.a, hh = () => OVELSER[v.o].hender.includes(v.h) ? v.h : OVELSER[v.o].hender[0], hva = () => paaBlokk() ? navn(v.k) : ov.fulltNavn({ o: v.o, k: kk() });
 const iFingre = () => Math.round(v.vis / rr() * 100) / 100;
 $('ovelser').innerHTML = Object.entries(OVELSER).map(([o, O]) => `<button data-o="${o}">${O.navn}</button>`).join(''); $('lO').innerHTML = Object.entries(OVELSER).map(([o, O]) => `<option value="${o}">${O.navn}</option>`).join('');
 for (const id of ['kanter']) $(id).innerHTML = KANTER.map(([k, mm, t]) => `<button data-k="${k}">${mm} ${t}</button>`).join('');
@@ -58,14 +58,14 @@ function trykk(id, attr, verdi) { for (const b of $(id).querySelectorAll('button
 function midtstill(id) { const r = $(id), b = r.querySelector('[aria-pressed="true"]'); if (b && r.clientWidth) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
 function valg() {
   if (lager.data) lager.valg({ ...v });
-  document.body.dataset.h = v.h;
+  document.body.dataset.h = hh();
   document.body.dataset.o = v.o; trykk('ovelser', 'o', v.o); trykk('kanter', 'k', v.k); $('kanter').hidden = $('utstyrL').hidden = $('regnestykke').hidden = !paaBlokk();
-  $('figur').hidden = paaBlokk(); $('figur').classList.toggle('snudd', v.h === 'H');
+  $('hender').hidden = hh() === 'B'; $('repsL').hidden = !harReps(); $('sekL').hidden = harReps(); $('hak').hidden = harReps(); $('start').parentElement.classList.toggle('alene', harReps()); $('figur').classList.toggle('snudd', hh() === 'H'); visFigur();
   trykk('hender', 'h', v.h); trykk('utstyr', 'r', v.r); trykk('sek', 's', v.s); trykk('pau', 'p', v.p);
   $('merke').firstElementChild.textContent = kant(v.k)[1] + ' mm'; $('kanttype').textContent = kant(v.k)[2][0].toUpperCase() + kant(v.k)[2].slice(1);
-  if (!paaBlokk()) { $('merke').firstElementChild.textContent = OVELSER[v.o].navn; $('kanttype').textContent = `${HAND[v.h]} arm i stanga`; }
+  if (!paaBlokk()) { $('merke').firstElementChild.textContent = OVELSER[v.o].navn; $('kanttype').textContent = hh() === 'B' ? '' : `${HAND[v.h]} arm i stanga`; }
   for (const b of $('hender').children) { const l = sett(kk(), b.dataset.h, v.o), r = best(l.filter(e => st.gruppe(e) === st.gruppe({ o: v.o, s: v.s }))); b.lastElementChild.textContent = l.length ? `Sist ${tall(l.at(-1).kg)}${r ? `, rekord ${tall(r.kg)}` : ''}` : 'Ikke prøvd'; }
-  $('start').textContent = `Start ${v.s} sekunder`;
+  if (harReps()) visReps(); $('start').textContent = harReps() ? `Logg ${v.a} ${v.a === 1 ? 'rep' : 'reps'}` : `Start ${v.s} sekunder`;
   $('ekte').hidden = DEMO || !lager.data || !!lager.data.bilder;
   if (paaBlokk()) blokk?.vis(v.k, FARGE[v.h]); regn();
 }
@@ -73,17 +73,39 @@ function regn() {
   $('oppsett').firstElementChild.innerHTML = `${!paaBlokk() ? '' : v.r === 1 ? '<b>Skiver</b>' : `<b>Trinse ${v.r}:1</b>, ${tall(iFingre())} kg i fingrene`}${paaBlokk() ? ', ' : ''}<b>${v.p ? `${v.p / 60} min` : 'ingen'}</b> pause`;
   $('regnestykke').textContent = v.r === 1 ? 'Vekta du løfter er vekta fingrene holder.' : `${tall(v.vis)} kg på apparatet gir omtrent ${tall(iFingre())} kg i fingrene. Det er det som logges.`;
 }
+// Figuren til øvelsen, fra bildepakken. Skiva viser vekta som er valgt. Uten nøkkelen har Enarmsheng en egen reserve
+let pakke = null, rute = 0, film = null, forlastet = new Set();
+function visFigur(i = rute) {
+  const F = OVELSER[v.o].figur?.(iFingre()), svg = $('figur'), [bilde, tekst] = svg.children; rute = F && i < F.bilder.length ? i : 0; if (!F) return svg.toggleAttribute('hidden', true);
+  let u = pakke?.(F.bilder[rute]), boks = F.boks; const egen = !u && v.o === 'heng'; if (egen) { u = 'materialer/heng.webp'; boks = [440, 760]; } svg.toggleAttribute('hidden', !u); if (!u) return;
+  for (const f of F.bilder) { const x = pakke?.(f); if (x && !forlastet.has(x)) { forlastet.add(x); new Image().src = x; } }
+  svg.setAttribute('viewBox', `0 0 ${boks[0]} ${boks[1]}`); bilde.setAttribute('width', boks[0]); bilde.setAttribute('height', boks[1]); if (bilde.getAttribute('href') !== u) bilde.setAttribute('href', u);
+  const S = !egen && F.skive?.[rute], t = S ? `${tall(iFingre())} KG` : ''; tekst.textContent = t;
+  if (S) { const snudd = hh() === 'H'; tekst.setAttribute('font-size', S[2] * Math.min(1, 5.4 / t.length)); tekst.setAttribute('transform', `translate(${S[0]} ${S[1]}) scale(${snudd ? -1 : 1} 1)`); }
+  svg.setAttribute('aria-label', v.o === 'pull' ? 'Mann som tar pullups' : 'Mann som henger i en stang med én arm');
+}
+// Figuren tar én pullup når du logger
+function spill() {
+  clearInterval(film); rute = 0; if (!pakke || matchMedia('(prefers-reduced-motion: reduce)').matches) return visFigur(); const R = [1, 2, 2, 2, 1, 0]; let n = 0;
+  film = setInterval(() => { if (n >= R.length || (OVELSER[v.o].figur?.(0).bilder.length || 0) < 3) { clearInterval(film); return visFigur(0); } visFigur(R[n++]); }, 150);
+}
+function visReps() {
+  if (document.activeElement !== $('reps')) $('reps').value = v.a; const l = sett(kk(), hh(), v.o), q = l.filter(e => e.kg === iFingre()), b = Math.max(0, ...q.map(e => e.a)), x = l.at(-1);
+  $('repsI').textContent = b ? `Flest med ${iFingre() ? tall(iFingre()) + ' kg' : 'kroppsvekt'}: ${b}` : x ? `Sist ${x.a} ${x.kg ? `med ${tall(x.kg)} kg` : 'uten vekt'}` : 'Ikke prøvd';
+}
+function settReps(n) { v.a = klem(Math.round(n) || 1, 1, 100); valg(); }
+$('aMinus').onclick = () => settReps(v.a - 1); $('aPluss').onclick = () => settReps(v.a + 1); $('reps').onfocus = e => e.target.select(); $('reps').oninput = e => { const n = les(e.target.value); if (n >= 1) settReps(n); }; $('reps').onblur = () => $('reps').value = v.a; $('reps').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 let styrer = 0;
 function settVekt(kg, fra) {
   v.vis = klem(Math.round(kg * 2) / 2 || 0, minst(), MAKS);
   if (fra !== 'felt') $('kg').value = tall(v.vis);
   if (fra !== 'linjal') { styrer = performance.now() + 200; $('linjal').scrollLeft = v.vis * PX; }
-  bredKg(); regn(); if (lager.data) lager.valg({ ...v });
+  bredKg(); regn(); if (!paaBlokk()) visFigur(); if (harReps()) visReps(); if (lager.data) lager.valg({ ...v });
 }
 function bredKg() { $('kg').style.width = Math.max(1.1, [...$('kg').value].reduce((n, c) => n + (c === ',' || c === '.' ? .25 : c === '1' ? .5 : .64), .14)) + 'em'; }
 // Henter forrige vekt når du bytter kant. Bytter du bare hånd, blir vekta stående
-function husk() { const s = sett(kk(), v.h, v.o).at(-1) || sett(kk(), v.h === 'V' ? 'H' : 'V', v.o).at(-1); if (s) settVekt(s.kg * rr()); else if (!paaBlokk()) settVekt(0); }
-function velgOvelse(o) { if (o === v.o) return; v.o = o; husk(); stoppPause(); oppdater(); midtstill('kanter'); }
+function husk() { const s = sett(kk(), hh(), v.o).at(-1) || sett(kk(), v.h === 'V' ? 'H' : 'V', v.o).at(-1); if (s?.a) v.a = s.a; if (s) settVekt(s.kg * rr()); else if (!paaBlokk()) settVekt(0); }
+function velgOvelse(o) { if (o === v.o) return; v.o = o; clearInterval(film); rute = 0; husk(); stoppPause(); oppdater(); midtstill('kanter'); }
 function velgKant(k) { if (k === v.k) return; v.k = k; husk(); oppdater(); midtstill('kanter'); midtstill('kanter2'); }
 paa('ovelser', d => velgOvelse(d.o)); paa('kanter', d => velgKant(d.k)); paa('kanter2', d => velgType(d.k));
 paa('hender', d => { v.h = d.h; valg(); });
@@ -106,9 +128,9 @@ function toast(tekst, angre) {
   const b = t.lastElementChild; b.hidden = !angre; b.onclick = () => { t.hidden = true; angre(); }; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 5000);
 }
 function loggSett(sek, medPause) {
-  const e = { id: nyId(), ...(!paaBlokk() && { o: v.o }), k: kk(), h: v.h, kg: iFingre(), r: rr(), s: sek, t: Date.now() }, f = best(sett(e.k, e.h, v.o).filter(x => st.gruppe(x) === st.gruppe(e))), rek = teller(e) && f && e.kg > f.kg;
-  lager.sett(e); hentSett(); v.h = e.h === 'V' ? 'H' : 'V'; oppdater(); if (medPause) startPause(); else stoppPause();
-  toast(rek ? `Ny rekord, ${tall(e.kg)} kg. Opp ${tall(e.kg - f.kg)}.` : `${HAND[e.h]}: ${tall(e.kg)} kg i ${tall(e.s)} s`, () => { v.h = e.h; stoppPause(); fjern(e); if (hvilken(e) === v.o) settVekt(e.kg * rr()); });
+  const e = { id: nyId(), ...(!paaBlokk() && { o: v.o }), k: kk(), h: hh(), kg: iFingre(), r: rr(), ...(harReps() ? { a: v.a } : { s: sek }), t: Date.now() };
+  lager.sett(e); hentSett(); const f = slaatt().get(e.id); if (e.h !== 'B') v.h = e.h === 'V' ? 'H' : 'V'; oppdater(); if (e.a) spill(); if (medPause) startPause(); else stoppPause();
+  toast(f ? `Ny rekord, ${e.a ? `${mengde(e)}${e.kg ? ` × ${e.a}` : ''}` : mengde(e)}. Opp ${opp(e, f)}.` : e.a ? `${e.a} ${e.a === 1 ? 'rep' : 'reps'} ${e.kg ? `med ${tall(e.kg)} kg` : 'uten vekt'}` : `${HAND[e.h]}: ${tall(e.kg)} kg i ${tall(e.s)} s`, () => { if (e.h !== 'B') v.h = e.h; stoppPause(); fjern(e); if (hvilken(e) === v.o) settVekt(e.kg * rr()); });
 }
 $('idag').addEventListener('click', e => { if (e.target.closest('#seOkt')) location.hash = 'okt-' + iso(Date.now()); });
 $('hak').onclick = () => loggSett(v.s);
@@ -120,6 +142,7 @@ const rist = m => { try { navigator.vibrate?.(m); } catch {} };
 // Teksten ligger i to lag, mørk og hvit, så den er lesbar mens fargen stiger
 const skriv = (el, t) => alleI('#heng .lag ' + el).forEach(x => x.textContent = t);
 $('start').onclick = async () => {
+  if (harReps()) { try { lyd ??= new (window.AudioContext || window.webkitAudioContext)(); lyd.resume(); } catch {} return loggSett(0, true); }
   try { lyd ??= new (window.AudioContext || window.webkitAudioContext)(); lyd.resume(); } catch {}
   $('toast').hidden = true; heng = { t0: performance.now() + 5000, sek: v.s };
   $('heng').hidden = false; $('farget').style.clipPath = 'inset(100% 0 0 0)'; $('slapp').disabled = true; $('avbryt').focus();
@@ -147,7 +170,7 @@ function startPause() { stoppPause(); if (!v.p) return; pause = { slutt: Date.no
 function stoppPause() { clearInterval(pInt); pause = null; $('pause').hidden = true; }
 function visPause() {
   const s = Math.ceil((pause.slutt - Date.now()) / 1000);
-  if (s <= 0) { stoppPause(); aktiv(); pip(880, 250); setTimeout(() => pip(1175, 400), 220); rist([80, 80, 80]); if (!heng) toast(`Pausen er over. ${HAND[v.h]} hånd neste.`); return; }
+  if (s <= 0) { stoppPause(); aktiv(); pip(880, 250); setTimeout(() => pip(1175, 400), 220); rist([80, 80, 80]); if (!heng) toast(hh() === 'B' ? 'Pausen er over.' : `Pausen er over. ${HAND[v.h]} hånd neste.`); return; }
   $('pause').querySelector('b').textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; $('pause').querySelector('span').textContent = ''; $('pause').firstElementChild.style.transform = `scaleX(${s / pause.tot})`;
 }
 paa('pause', d => { if (d.s === '0') return stoppPause(); pause.slutt += d.s * 1000; pause.tot = Math.max(pause.tot, (pause.slutt - Date.now()) / 1000); visPause(); });
@@ -157,7 +180,8 @@ const dagnr = t => { const d = new Date(t); return new Date(d.getFullYear(), d.g
 const dato = (t, aar) => new Date(t).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', ...(aar && { year: 'numeric' }) });
 let visDager = 30, punkter = [];
 const serie = e => [hvilken(e), e.k, e.h, st.gruppe(e)].join(); // sett som kan sammenlignes
-function rekorder() { const r = new Set(), m = {}; for (const e of logg) if (teller(e)) { const n = serie(e); if (n in m && verdi(e) > m[n]) r.add(e.id); m[n] = Math.max(m[n] ?? -Infinity, verdi(e)); } return r; }
+const slaatt = () => st.rekorder(logg, serie), rekorder = () => new Set(slaatt().keys());
+const opp = (e, f) => e.a && e.a > f.a && e.kg === f.kg ? `${e.a - f.a} ${e.a - f.a === 1 ? 'rep' : 'reps'}` : e.a && e.a > f.a ? `${tall(e.kg - f.kg)} kg og ${e.a - f.a} reps` : `${tall(e.a ? e.kg - f.kg : verdi(e) - verdi(f))}${e.a ? ' kg' : ''}`;
 const rad = (e, r) => `<button class="sett ${e.h}" data-id="${e.id}" aria-label="Endre ${HAND[e.h]} ${ov.fulltNavn(e)} ${mengde(e)}"><span class="prikk">${ov.fulltNavn(e)}${grepTekst(e)}${r.has(e.id) ? '<em>Rekord</em>' : ''}</span><span class="stille">${resten(e)}</span><b>${mengde(e)}</b></button>`;
 let side = 'tren';
 function oppdater() { valg(); if (side === 'tren') visIdag(); else if (side === 'fremgang') visFremgang(); else if (side === 'logg') visLogg(); else if (side === 'okt') visOkt(); }
@@ -202,25 +226,25 @@ let lh = 'B', lant = 0;
 // Tidspunkter for n sett ført i etterkant: nå hvis det er i dag, ellers etter det siste på dagen
 function tider(dag, n) { const forrige = (okter().get(dag) || []).at(-1), i = [...Array(n).keys()]; if (dag === iso(Date.now())) return i.map(x => Date.now() - (n - 1 - x) * 1000); const a = forrige ? forrige.t + 6e4 : fraIso(dag).setHours(12), slutt = fraIso(dag).setHours(23, 59, 59); return i.map(x => Math.min(slutt - (n - 1 - x), a + x * 6e4)); }
 function aapneLegg(dag) {
-  $('lT').textContent = dag ? 'Legg til sett' : 'Legg inn økt'; $('lDL').hidden = !!dag; $('lD').value = dag || iso(Date.now()); $('lD').max = iso(Date.now()); $('lO').value = v.o; $('lK').value = v.k; $('lS').value = tall(v.s); $('lR').value = v.r; $('lN').value = 1; lh = 'B'; lant = 0;
+  $('lT').textContent = dag ? 'Legg til sett' : 'Legg inn økt'; $('lDL').hidden = !!dag; $('lD').value = dag || iso(Date.now()); $('lD').max = iso(Date.now()); $('lO').value = v.o; $('lK').value = v.k; $('lS').value = tall(v.s); $('lR').value = v.r; $('lN').value = 1; lh = 'B'; lant = 0; $('lA').value = v.a;
   $('lF').className = 'stille'; $('lF').textContent = 'Ingen nedtelling her. Velg antall, så logges alle på én gang.'; fyllKg(); $('leggD').showModal();
 }
 const lo = () => $('lO').value, lk = () => lo() === BLOKK ? $('lK').value : OVELSER[lo()].typer[0].id, lr = () => lo() === BLOKK ? +$('lR').value : 1;
-function fyllKg() { const B = lo() === BLOKK; $('lKL').hidden = $('lRL').hidden = !B; $('lKgT').textContent = B ? 'Kilo' : 'Ekstra vekt'; const q = logg.filter(e => hvilken(e) === lo() && e.k === lk()), s = q.filter(e => lh === 'B' || e.h === lh).at(-1) || q.at(-1); $('lKg').value = s ? tall(s.kg * lr()) : ''; trykk('lH', 'h', lh); }
+function fyllKg() { const B = lo() === BLOKK; $('lKL').hidden = $('lRL').hidden = !B; $('lKgT').textContent = B ? 'Kilo' : 'Ekstra vekt'; const F = OVELSER[lo()].felt, en = OVELSER[lo()].hender.length < 2; $('lAL').hidden = !F.a; $('lA').required = !!F.a; $('lSL').hidden = !F.s; $('lS').required = !!F.s; $('lHL').hidden = en; $('lNT').textContent = en ? 'Antall sett' : 'Sett per hånd'; const q = logg.filter(e => hvilken(e) === lo() && e.k === lk()), s = q.filter(e => lh === 'B' || e.h === lh).at(-1) || q.at(-1); if (s?.a) $('lA').value = s.a; $('lKg').value = s ? tall(s.kg * lr()) : ''; trykk('lH', 'h', lh); }
 $('nyOkt').onclick = () => aapneLegg(); $('oktLeggTil').onclick = () => aapneLegg(oktDag);
 $('lO').onchange = $('lK').onchange = $('lR').onchange = fyllKg; paa('lH', d => { lh = d.h; trykk('lH', 'h', lh); });
 $('leggskjema').onsubmit = e => {
-  e.preventDefault(); const dag = $('lD').value, vis = les($('lKg').value), r = lr(), antall = Math.round(les($('lN').value)), hender = lh === 'B' ? ['V', 'H'] : [lh], fram = dag > iso(Date.now());
-  const nye = !fram && antall >= 1 && antall <= 20 ? tider(dag, antall * hender.length).map((t, i) => rens({ id: nyId(), ...(lo() !== BLOKK && { o: lo() }), k: lk(), h: hender[i % hender.length], kg: vis / r, r, s: les($('lS').value), t })) : [null];
-  if (nye.includes(null)) { $('lF').className = 'feil'; $('lF').textContent = fram ? 'Datoen kan ikke være fram i tid.' : 'Sjekk tallene. Sett må være 1 til 20, og kilo og sekunder må være fylt ut.'; return; }
+  e.preventDefault(); const dag = $('lD').value, vis = les($('lKg').value), r = lr(), antall = Math.round(les($('lN').value)), hender = OVELSER[lo()].hender.length < 2 ? OVELSER[lo()].hender : lh === 'B' ? ['V', 'H'] : [lh], fram = dag > iso(Date.now());
+  const nye = !fram && antall >= 1 && antall <= 20 ? tider(dag, antall * hender.length).map((t, i) => rens({ id: nyId(), ...(lo() !== BLOKK && { o: lo() }), k: lk(), h: hender[i % hender.length], kg: vis / r, r, s: les($('lS').value), a: les($('lA').value), t })) : [null];
+  if (nye.includes(null)) { $('lF').className = 'feil'; $('lF').textContent = fram ? 'Datoen kan ikke være fram i tid.' : 'Sjekk tallene. Sett må være 1 til 20, og alle feltene må være fylt ut.'; return; }
   for (const n of nye) lager.sett(n); hentSett(); oppdater(); lant += nye.length; const n = nye[0];
-  $('lF').className = ''; $('lF').textContent = `${lant} sett logget. Sist: ${antall} × ${tall(n.kg)} kg i ${tall(n.s)} s, ${lh === 'B' ? 'begge hender' : HAND[lh].toLowerCase()}.`;
+  $('lF').className = ''; $('lF').textContent = `${lant} sett logget. Sist: ${antall} × ${n.a ? `${n.a} reps ${n.kg ? `med ${tall(n.kg)} kg` : 'uten vekt'}` : `${tall(n.kg)} kg i ${tall(n.s)} s, ${lh === 'B' ? 'begge hender' : HAND[lh].toLowerCase()}`}.`;
 };
 $('lFerdig').onclick = () => $('leggD').close();
 $('leggD').addEventListener('close', () => { if (lant && lager.data && side === 'logg') location.hash = 'okt-' + $('lD').value; });
 
 // Fremgang viser én øvelse om gangen. Velgeren vises først når flere øvelser er tatt i bruk
-let fo = BLOKK; const fk = {}, FO = () => OVELSER[fo], fType = () => fo === BLOKK ? v.k : fk[fo] ||= FO().typer[0].id, typenavn = k => FO().typer.find(t => t.id === k).navn || FO().navn, fEnhet = () => ov.ENHET[FO().maal];
+let fo = BLOKK; const fk = {}, FO = () => OVELSER[fo], fType = () => fo === BLOKK ? v.k : fk[fo] ||= FO().typer[0].id, typenavn = k => FO().typer.find(t => t.id === k).navn || FO().navn;
 function velgType(k) { if (fo === BLOKK) return velgKant(k); fk[fo] = k; visFremgang(); midtstill('kanter2'); }
 $('fOvelse').onchange = e => { fo = e.target.value; maal = 'sett'; hold = ''; visFremgang(); };
 let periode = 91, maal = 'sett', hold = '', volum = null;
@@ -236,12 +260,14 @@ function visFremgang() {
   if (!l.length) { $('overskrift').textContent = 'Fremgang'; $('tomtekst').textContent = alle.length ? 'Ingen sett i denne perioden. Velg en lengre periode over.' : 'Statistikken fylles når du har logget ditt første sett.'; $('tilTren').hidden = !!alle.length; return; }
   // Overskrift: snittet av prosentvis endring for alle par av kant og hånd med minst to treningsdager
   const E = st.endringer(l.filter(teller), O.typer.map(x => x.id), O.hender), par = E.filter(e => e.pst !== null), snitt = par.length ? st.sum(par, e => e.pst) / par.length : null, r = Math.round(snitt);
-  $('overskrift').textContent = snitt === null ? E.some(e => e.n > 1) ? 'Endring i perioden' : 'Første målinger er på plass' : r ? `${Math.abs(r)} % ${r > 0 ? 'sterkere' : 'svakere'} enn da perioden startet` : 'Like sterk som da perioden startet';
-  $('ingress').textContent = snitt === null ? E.some(e => e.n > 1) ? `Se endringen per ${O.typeNavn.toLowerCase()} under.` : `Tren samme ${O.typeNavn.toLowerCase()} på en ny dag, så ser du endringen her.` : `Snitt av ${par.length} ${par.length === 1 ? 'måling' : 'målinger'}, der hver ${O.typeNavn.toLowerCase()}${O.hender.length > 1 && O.typer.length > 1 ? ' og hånd' : ''} teller likt.`;
+  $('overskrift').textContent = snitt === null ? E.some(e => e.n > 1) ? (n => n ? `${n} ${n === 1 ? 'ny rekord' : 'nye rekorder'} i perioden` : 'Ingen nye rekorder i perioden')((R => l.filter(e => R.has(e.id)).length)(rekorder())) : 'Første målinger er på plass' : r ? `${Math.abs(r)} % ${r > 0 ? 'sterkere' : 'svakere'} enn da perioden startet` : 'Like sterk som da perioden startet';
+  $('ingress').textContent = snitt === null ? E.some(e => e.n > 1) ? `${O.toMaal ? 'Se reps per vekt og kurven under.' : `Se endringen per ${O.typeNavn.toLowerCase()} under.`}` : `Tren samme ${O.typeNavn.toLowerCase()} på en ny dag, så ser du endringen her.` : `Snitt av ${par.length} ${par.length === 1 ? 'måling' : 'målinger'}, der hver ${O.typeNavn.toLowerCase()}${O.hender.length > 1 && O.typer.length > 1 ? ' og hånd' : ''} teller likt.`;
   const rek = rekorder(), tallene = x => [new Set(x.map(e => st.dagStart(e.t))).size, x.length, st.sum(x, O.felt.s ? st.holdt : e => e.a || 0), x.filter(e => rek.has(e.id)).length], A = tallene(l), B = tallene(forrige), harForrige = forrige.length > 0;
   $('nokkel').innerHTML = [['økter', x => x], ['sett', x => x], [O.felt.s ? 'holdt totalt' : 'reps', O.felt.s ? varighet : x => x], ['rekorder', x => x]].map(([n, f], i) => `<div><b>${f(A[i])}</b>${A[i] === 1 ? { økter: 'økt', rekorder: 'rekord' }[n] || n : n}${harForrige ? `<small>${f(B[i])} forrige periode</small>` : ''}</div>`).join('');
-  visEndring(E); visKant(l); visVolum(l, Math.max(fra, alle[0].t), na); visBalanse(l); visKalender(na); visRekorder();
+  visEndring(E); visKant(l); $('rpvdel').hidden = !O.toMaal; $('fotnote').hidden = !!O.toMaal; $('holdT').textContent = O.toMaal ? 'Type sett' : 'Type hold'; $('balT').textContent = O.ekstra ? 'Hvor mange kilo mer den sterkeste armen har holdt på sitt beste i perioden.' : 'Hvor mye mer den sterkeste hånda har holdt på sitt beste i perioden.'; $('enddel').hidden = O.toMaal; if (O.toMaal) visRpv(l); visVolum(l, Math.max(fra, alle[0].t), na); visBalanse(l); visKalender(na); visRekorder();
 }
+function visRpv(l) { const q = st.repsPerVekt(l), m = Math.max(...q.map(e => e.a)); $('rpv').innerHTML = q.map(e => `<button class="rpv" data-d="${iso(e.t)}"><span>${e.kg ? tall(e.kg) + ' kg' : 'Uten vekt'}</span><i style="width:${e.a / m * 100}%"></i><span>${e.a} ${e.a === 1 ? 'rep' : 'reps'} <small>${dato(e.t)}</small></span></button>`).join(''); }
+paa('rpv', d => location.hash = 'okt-' + d.d);
 function visEndring(E) {
   const a = E.flatMap(e => [verdi(e.a), verdi(e.b)]), lo = Math.min(...a), sp = Math.max(...a) - lo || 1, x = kg => (kg - lo) / sp * 100;
   $('endring').innerHTML = FO().typer.map(t => t.id).filter(k => E.some(e => e.k === k)).map(k => `<button data-k="${k}"><span>${typenavn(k)}</span><span class="sp">${E.filter(e => e.k === k).map(({ h, a, b, n, pst: p }) => `<span class="${h}" aria-label="${HAND[h]} fra ${tall(verdi(a))} til ${mengde(b)}"><span class="bane"><i style="left:${Math.min(x(verdi(a)), x(verdi(b)))}%;width:${Math.abs(x(verdi(b)) - x(verdi(a)))}%"></i>${p === null ? '' : `<u class="fra" style="left:${x(verdi(a))}%"></u>`}<u style="left:${x(verdi(b))}%"></u></span><span><b>${mengde(b)}</b> ${p !== null ? pst(p) : n > 1 ? `${medFortegn(verdi(b) - verdi(a))} ${enhet(b)}` : 'ny'}</span></span>`).join('')}</span></button>`).join('') || '<p class="stille" style="padding-top:10px">Ingen sett som kan måles i perioden.</p>';
@@ -254,7 +280,7 @@ function visKant(l) {
   $('holdvalg').innerHTML = grupper.map(g => `<option value="${g}">${gn(g)}</option>`).join(''); $('holdvalg').value = hold;
   const q = alleK.filter(e => st.gruppe(e) === hold), S = Object.fromEntries(H.map(h => [h, st.dagsbeste(q.filter(e => e.h === h))])), t = Object.fromEntries(H.map(h => [h, st.trend(S[h])])); $('holdvalg').closest('label').hidden = !FO().klasser;
   $('grafboks').hidden = !alleK.length; $('kantTom').hidden = !!alleK.length; $('kantTom').textContent = `Ingen sett på ${typenavn(fType())} i perioden.`; if (!alleK.length) return kantdata = null;
-  $('fremgang').innerHTML = H.map(h => { const s = S[h], T = t[h]; return `<div class="${h}"><span class="prikk">${HAND[h]}</span>${!s.length ? '<b>Ingen</b><small>sett i perioden</small>' : `<b>${mengde(best(s))}</b><small>best ${dato(best(s).d)}</small><small>${!T ? 'Trend kommer med flere økter' : T.sikker ? `${medFortegn(T.mnd)} ${fEnhet()} per måned, ±${tall(T.pm)}` : `Ingen sikker trend (${medFortegn(T.mnd)} ±${tall(T.pm)})`}</small>`}</div>`; }).join('');
+  $('fremgang').innerHTML = H.map(h => { const s = S[h], T = t[h]; return `<div class="${h}">${h === 'B' ? '' : `<span class="prikk">${HAND[h]}</span>`}${!s.length ? '<b>Ingen</b><small>sett i perioden</small>' : `<b>${mengde(best(s))}</b><small>best ${dato(best(s).d)}</small><small>${!T ? 'Trend kommer med flere økter' : T.sikker ? `${medFortegn(T.mnd)} ${enhet(s[0])} per måned, ±${tall(T.pm)}` : `Ingen sikker trend (${medFortegn(T.mnd)} ±${tall(T.pm)})`}</small>`}</div>`; }).join('');
   $('grafinfo').textContent = 'Trykk på grafen for å se et sett.'; kantdata = [S, t]; graf(S, t);
 }
 function graf(S, tr) {
@@ -296,8 +322,8 @@ for (const t of ['pointerdown', 'pointermove']) $('vol').addEventListener(t, e =
 $('vol').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tegnVolum(); });
 
 function visBalanse(l) {
-  if (!FO().hender.includes('V')) return; const B = FO().typer.map(({ id: k }) => { const q = l.filter(e => e.k === k), felles = q.filter(e => q.some(x => x.h !== e.h && st.gruppe(x) === st.gruppe(e))), g = st.vanligst(felles), f = h => best(q.filter(e => e.h === h && st.gruppe(e) === g)); return { k, V: f('V'), H: f('H') }; }).filter(x => x.V && x.H && Math.min(verdi(x.V), verdi(x.H)) > 0).map(x => ({ ...x, d: (Math.max(verdi(x.V), verdi(x.H)) / Math.min(verdi(x.V), verdi(x.H)) - 1) * 100, h: verdi(x.V) > verdi(x.H) ? 'V' : 'H' })), maks = Math.max(10, ...B.map(x => x.d));
-  $('balanse').innerHTML = B.length ? '<div class="balhode"><span></span><span class="V prikk">Venstre</span><span class="H prikk">Høyre</span></div>' + B.map(x => { const p = x.d / maks * 32; return `<div class="bal"><span style="position:static;font-weight:500;font-size:15px">${typenavn(x.k)}</span><div class="${x.h}"><i style="width:${p}%"></i><span style="${Math.round(x.d) === 0 ? 'left:calc(50% + 8px)' : x.h === 'V' ? `right:calc(${50 + p}% + 8px)` : `left:calc(${50 + p}% + 8px)`}">${Math.round(x.d) ? Math.round(x.d) + ' %' : 'Likt'}</span></div></div>`; }).join('') : `<p class="stille" style="padding-top:10px">${FO().typer.length > 1 ? `Kommer når du har trent begge hender på samme ${FO().typeNavn.toLowerCase()}.` : 'Kommer når du har trent begge armer med ekstra vekt.'}</p>`;
+  if (!FO().hender.includes('V')) return; const B = FO().typer.map(({ id: k }) => { const q = l.filter(e => e.k === k), felles = q.filter(e => q.some(x => x.h !== e.h && st.gruppe(x) === st.gruppe(e))), g = st.vanligst(felles), f = h => best(q.filter(e => e.h === h && st.gruppe(e) === g)); return { k, V: f('V'), H: f('H') }; }).filter(x => x.V && x.H && (FO().ekstra || Math.min(verdi(x.V), verdi(x.H)) > 0)).map(x => ({ ...x, d: FO().ekstra ? Math.abs(verdi(x.V) - verdi(x.H)) : (Math.max(verdi(x.V), verdi(x.H)) / Math.min(verdi(x.V), verdi(x.H)) - 1) * 100, h: verdi(x.V) > verdi(x.H) ? 'V' : 'H' })), maks = Math.max(10, ...B.map(x => x.d));
+  $('balanse').innerHTML = B.length ? '<div class="balhode"><span></span><span class="V prikk">Venstre</span><span class="H prikk">Høyre</span></div>' + B.map(x => { const p = x.d / maks * 32; return `<div class="bal"><span style="position:static;font-weight:500;font-size:15px">${typenavn(x.k)}</span><div class="${x.h}"><i style="width:${p}%"></i><span style="${Math.round(x.d) === 0 ? 'left:calc(50% + 8px)' : x.h === 'V' ? `right:calc(${50 + p}% + 8px)` : `left:calc(${50 + p}% + 8px)`}">${Math.round(x.d) ? FO().ekstra ? tall(x.d) + ' kg' : Math.round(x.d) + ' %' : 'Likt'}</span></div></div>`; }).join('') : `<p class="stille" style="padding-top:10px">${FO().typer.length > 1 ? `Kommer når du har trent begge hender på samme ${FO().typeNavn.toLowerCase()}.` : 'Kommer når du har trent begge armer.'}</p>`;
 }
 function visKalender(na) {
   const UKER = 26, forst = new Date(st.ukeStart(na)); forst.setDate(forst.getDate() - 7 * (UKER - 1)); const n = new Map(); for (const e of logg) { const d = iso(e.t); n.set(d, (n.get(d) || 0) + 1); }
@@ -308,8 +334,8 @@ function visKalender(na) {
 }
 $('kal').addEventListener('click', e => { const k = e.target.dataset?.d; if (!k) return; const l = okter().get(k); $('kalinfo').innerHTML = `${dato(fraIso(k), true)}: ${l ? `${l.length} sett. <a href="#okt-${k}">Se økta</a>` : 'ingen trening'}`; });
 function visRekorder() {
-  const m = {}, u = []; for (const e of logg) if (hvilken(e) === fo && teller(e)) { const n = serie(e); if (n in m && verdi(e) > m[n]) u.push({ e, o: verdi(e) - m[n] }); m[n] = Math.max(m[n] ?? -Infinity, verdi(e)); }
-  $('reklist').innerHTML = u.reverse().slice(0, 8).map(({ e, o }) => `<button class="rekrad ${e.h}" data-d="${iso(e.t)}"><span><span class="prikk">${ov.fulltNavn(e)}</span><small>${HAND[e.h]}, ${dato(e.t)}</small></span><span class="stille">+${tall(o)}</span><b>${mengde(e)}</b></button>`).join('') || '<p class="stille" style="padding-top:10px">Første rekord kommer når du slår et tidligere sett.</p>';
+  const R = slaatt(), u = logg.filter(e => hvilken(e) === fo && R.has(e.id)).map(e => ({ e, o: opp(e, R.get(e.id)) }));
+  $('reklist').innerHTML = u.reverse().slice(0, 8).map(({ e, o }) => `<button class="rekrad ${e.h}" data-d="${iso(e.t)}"><span><span class="prikk">${ov.fulltNavn(e)}</span><small>${e.h === 'B' ? '' : HAND[e.h] + ', '}${dato(e.t)}</small></span><span class="stille">+${o}</span><b>${mengde(e)}${e.a && e.kg ? ` × ${e.a}` : ''}</b></button>`).join('') || '<p class="stille" style="padding-top:10px">Første rekord kommer når du slår et tidligere sett.</p>';
 }
 paa('reklist', d => location.hash = 'okt-' + d.d);
 $('csv').onclick = () => { // semikolon og komma, slik norsk Excel vil ha det
@@ -384,7 +410,7 @@ function flyttet(x, y, synlig) {
 }
 let modul;
 async function lag3D(bilder) {
-  $('figur').src = bilder?.('heng.webp') || 'materialer/heng.webp';
+  pakke = bilder; visFigur();
   modul ??= await import('./blokk.js'); let c = $('blokk');
   if (blokk) { const n = c.cloneNode(); blokk.stopp(); blokk = null; c.replaceWith(n); c = n; }
   const b = await modul.lagBlokk(c, { velg: velgKant, flyttet, bilder }); blokk = b; window.__blokk = b; b.vis(v.k, FARGE[v.h]);
@@ -412,7 +438,7 @@ $('portskjema').onsubmit = async e => {
 };
 async function inn() {
   $('port').hidden = true; $('app').hidden = false; $('pw').value = $('pw2').value = ''; const g = lager.data.valg || {};
-  if (Object.hasOwn(OVELSER, g.o)) v.o = g.o; if (kant(g.k)) v.k = g.k; if (HAND[g.h]) v.h = g.h; if ([1, 2, 3, 4].includes(g.r)) v.r = g.r; if (g.s > 0 && g.s <= 60) v.s = g.s; if (g.p >= 0 && g.p <= 600) v.p = g.p; if (g.vis >= 0) v.vis = klem(+g.vis, minst(), MAKS); v.live = g.live && OKTER.some(o => o.id === g.live.id) ? g.live : null; v.mine = g.mine || {};
+  if (Object.hasOwn(OVELSER, g.o)) v.o = g.o; if (kant(g.k)) v.k = g.k; if (HAND[g.h]) v.h = g.h; if ([1, 2, 3, 4].includes(g.r)) v.r = g.r; if (g.s > 0 && g.s <= 60) v.s = g.s; if (g.a >= 1 && g.a <= 100) v.a = Math.round(g.a); if (g.p >= 0 && g.p <= 600) v.p = g.p; if (g.vis >= 0) v.vis = klem(+g.vis, minst(), MAKS); v.live = g.live && OKTER.some(o => o.id === g.live.id) ? g.live : null; v.mine = g.mine || {};
   hentSett(); if (DEMO || g.vis == null) husk(); visSide(); aktiv(); if (!DEMO) meldOppdatert();
   const k = lenkenokkel || lager.data.bilder; lenkenokkel = null;
   try { if (k) try { await brukBilder(k); return; } catch (e) { console.warn('Bildene kunne ikke åpnes', e); } const mappe = meta('grep-bildemappe'); if (!blokk) await lag3D(mappe && (f => mappe + f)); } catch (e) { console.warn('3D er ikke tilgjengelig', e); $('blokk').style.visibility = 'hidden'; }
@@ -439,7 +465,7 @@ aapne();
 
 /* ---------- Oppdatering ---------- */
 // Ikonet på hjemskjermen hentes ofte fram fra minnet uten å lastes på nytt. Derfor spør appen selv etter ny versjon
-const VERSJON = 15, DATO = '1. januar 2027'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
+const VERSJON = 16, DATO = '1. januar 2027'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
 // Sier fra én gang etter en oppdatering
 function meldOppdatert() { try { const f = localStorage.getItem('grep.versjon'); localStorage.setItem('grep.versjon', VERSJON); if (f !== String(VERSJON) && (f || Object.keys(lager.data.sett).length)) toast(`Oppdatert til versjon ${VERSJON}.`); } catch {} }
 let reg = null, nyKlar = false, forste = false; // forste: første installasjon er ferdig
