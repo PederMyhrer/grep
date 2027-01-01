@@ -58,7 +58,7 @@ export function lagProgram(A) { // A: det programmet låner av app.js
   $('bareLogg').onclick = () => { const o = okt(valgt); $('rT').textContent = `Logg ${o.navn.toLowerCase()}`; $('rI').innerHTML = oppsett.ex.map(e => `<li><strong>${navn(e.k)}${e.g === "k" ? "" : `, ${GREP[e.g][0].toLowerCase()}`}</strong><span>${e.reps} ${METODER[e.m].runder ? `sett à ${METODER[e.m].runder} × ${METODER[e.m].sek} s` : `hold à ${METODER[e.m].sek} s`} per hånd, ${tall(e.kg)} kg i fingrene</span></li>`).join(''); $('rD').value = $('rD').max = A.iso(Date.now()); $('raskD').showModal(); };
   $('rA').onclick = () => $('raskD').close();
   $('raskskjema').onsubmit = e => {
-    e.preventDefault(); const o = okt(valgt), dag = $('rD').value, l = oppsett.ex.flatMap(x => Array.from({ length: x.reps }, () => ['V', 'H'].map(h => ({ k: x.k, h, kg: Math.round(x.kg * 100) / 100, r: A.v.r, s: METODER[x.m].sek, ...(METODER[x.m].runder && { n: METODER[x.m].runder }), g: x.g, m: x.m, p: o.id }))).flat()); if (dag > A.iso(Date.now())) return;
+    e.preventDefault(); const o = okt(valgt), dag = $('rD').value, l = oppsett.ex.flatMap(x => Array.from({ length: x.reps }, () => ['V', 'H'].map(h => ({ k: x.k, h, kg: Math.round(x.kg * 100) / 100, r: A.v.r, s: METODER[x.m].sek, ...(METODER[x.m].runder && { n: METODER[x.m].runder }), g: x.g, q: x.m, p: o.id }))).flat()); if (dag > A.iso(Date.now())) return;
     huskOppsett(); const t = A.tider(dag, l.length), ider = l.map((x, i) => A.loggfor({ ...x, t: t[i] })); $('raskD').close(); oppsett = null; location.hash = 'okt-' + dag; A.angre(`${o.navn} er logget med ${l.length} sett.`, ider);
   };
 
@@ -94,7 +94,7 @@ export function lagProgram(A) { // A: det programmet låner av app.js
   function tikk() {
     if (!L || $('live').hidden || !$('liveFerdig').hidden) return; if (!L.pauset) { if (igjen() <= 0) { const f = fase(); if (f.t === 'hold') { A.pip(1175, 500); A.rist([90, 60, 90]); loggHold(f, f.holdt, f.runder); } gaa(L.i + 1); } else klokk(); } requestAnimationFrame(tikk);
   }
-  function loggHold(f, s, n) { if (f.varm || s < .5) return; const e = ex(f), id = A.loggfor({ k: e.k, h: f.h, kg: kgFor(f) / A.v.r, r: A.v.r, s, ...(n > 1 && { n }), g: e.g, m: e.m, p: L.o.id }); L.ider.push(id); }
+  function loggHold(f, s, n) { if (f.varm || s < .5) return; const e = ex(f), id = A.loggfor({ k: e.k, h: f.h, kg: kgFor(f) / A.v.r, r: A.v.r, s, ...(n > 1 && { n }), g: e.g, q: e.m, p: L.o.id }); L.ider.push(id); }
   $('liveNeste').onclick = () => {
     const f = fase(); if (L.pauset) { L.pauset = false; } if (f.t !== 'hold') return gaa(f.t === 'hvile' ? L.i + 1 : L.i + 1);
     const t = L.sek - igjen(); if (f.runder) { const per = f.holdt + f.luft, r = Math.floor(t / per), hele = r + (t - r * per >= f.holdt ? 1 : 0); if (hele > 1) loggHold(f, f.holdt, hele); else loggHold(f, hele ? f.holdt : Math.round(t * 10) / 10); } else loggHold(f, Math.round(Math.min(t, f.holdt) * 10) / 10); gaa(L.i + 1);

@@ -78,7 +78,12 @@ export function deler(o, lengde = 'vanlig') {
   return lengde === 'lang' ? l.map(x => ({ ...x, reps: Math.min(METODER[x.m].maks, x.reps + 1) })) : l;
 }
 
-const metodeAv = e => e.m || { rep: 'rep', lang: 'lang', kort: 'kort', sene: 'sene', crimp: 'crimp', klar: 'vekk' }[e.p];
+// Metoden lagres som q (m er tidspunktet for siste endring). Sett fra før versjon 13 mangler q, og da leses den ut av økta
+export function metodeAv(e) {
+  if (e.q) return e.q; const o = okt(e.p); if (!o) return; if (e.n > 1) return e.n <= 4 && o.deler.some(x => x.m === 'rep4') ? 'rep4' : 'rep';
+  const lik = o.deler.filter(x => x.g === (e.g || 'h') && (x.k === e.k || (x.k === '20t' && e.k === '20s'))), l = (lik.length ? lik : o.deler).map(x => x.m).filter(m => METODER[m].sek >= e.s).sort((a, b) => METODER[a].sek - METODER[b].sek);
+  return l[0] || (e.s <= 12.5 ? 'kort' : e.s < 30 ? 'lang' : 'sene');
+}
 const rund = kg => Math.max(.5, Math.round(kg * 2) / 2), DEL = { kort: 1, lang: .8, rep: .65, sene: .55 }, KANTDEL = { '20s': 1, '20t': 1, '15i': .9, '15f': .82, '10i': .66, '10f': .55, '6i': .42, '6f': .34 };
 // Forslag til vekt i fingrene. Klarte du alt sist, øker den litt. Glapp det flere ganger, går den ned
 export function forslag(logg, m, k, g) {
@@ -90,7 +95,7 @@ export function forslag(logg, m, k, g) {
     return { kg: rund(kg), grunn: 'Samme som sist.' };
   }
   // Ellers: regn om fra det tyngste du har gjort, helst på samme kant
-  const ny = Date.now() - 120 * 864e5, maks = f => Math.max(0, ...logg.filter(e => e.t > ny && klasse(e) && f(e)).map(e => e.kg / DEL[klasse(e)] / (LETTERE[e.g] || 1) / (e.m === 'lett' || e.p === 'crimp' ? .5 : 1)));
+  const ny = Date.now() - 120 * 864e5, maks = f => Math.max(0, ...logg.filter(e => e.t > ny && klasse(e) && f(e)).map(e => e.kg / DEL[klasse(e)] / (LETTERE[e.g] || 1) / (['lett', 'crimp'].includes(metodeAv(e)) ? .5 : 1)));
   const egen = maks(e => e.k === k), annen = k === 'knip' ? 0 : Math.max(0, ...Object.entries(KANTDEL).map(([q, x]) => maks(e => e.k === q) / x * KANTDEL[k]));
   if (egen || annen) return { kg: rund((egen || annen * .9) * M.del * (LETTERE[g] || 1)), grunn: egen ? 'Startforslag ut fra det du har løftet på kanten. Litt lett med vilje.' : 'Anslag ut fra andre kanter. Prøv deg fram.' };
   return { kg: k === 'knip' ? 5 : 10, grunn: 'Du har ikke prøvd dette ennå. Start lett og finn riktig vekt i oppvarmingen.' };

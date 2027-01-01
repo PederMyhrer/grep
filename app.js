@@ -18,7 +18,7 @@ const nyId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,
 function rens(e) {
   const kg = +e?.kg, s = +e?.s, t = +e?.t;
   if (!e || !kant(e.k) || !Object.hasOwn(HAND, e.h) || !(kg > 0 && kg <= 500) || !(s > 0 && s <= 3600) || !(t > 0 && t < 8e15)) return null;
-  return { id: /^[a-z0-9]{4,24}$/i.test(e.id) ? e.id : nyId(), k: e.k, h: e.h, kg: Math.round(kg * 100) / 100, r: +e.r || 1, s: Math.round(s * 10) / 10, t, ...(e.n > 1 && e.n <= 20 && { n: Math.round(e.n) }), ...(Object.hasOwn(GREP, e.g) && { g: e.g }), ...(Object.hasOwn(METODER, e.m) && { m: e.m }), ...(OKTER.some(o => o.id === e.p) && { p: e.p }) };
+  return { id: /^[a-z0-9]{4,24}$/i.test(e.id) ? e.id : nyId(), k: e.k, h: e.h, kg: Math.round(kg * 100) / 100, r: +e.r || 1, s: Math.round(s * 10) / 10, t, ...(e.n > 1 && e.n <= 20 && { n: Math.round(e.n) }), ...(Object.hasOwn(GREP, e.g) && { g: e.g }), ...(Object.hasOwn(METODER, e.q) && { q: e.q }), ...(OKTER.some(o => o.id === e.p) && { p: e.p }) };
 }
 const del = location.pathname.split('/').filter(Boolean), paaGithub = location.hostname.endsWith('.github.io');
 const lager = new Lager({
@@ -423,7 +423,7 @@ aapne();
 
 /* ---------- Oppdatering ---------- */
 // Ikonet på hjemskjermen hentes ofte fram fra minnet uten å lastes på nytt. Derfor spør appen selv etter ny versjon
-const VERSJON = 12, DATO = '25. desember 2026'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
+const VERSJON = 13, DATO = '1. januar 2027'; $('versjon').textContent = `Versjon ${VERSJON}, ${DATO}`;
 // Sier fra én gang etter en oppdatering
 function meldOppdatert() { try { const f = localStorage.getItem('grep.versjon'); localStorage.setItem('grep.versjon', VERSJON); if (f !== String(VERSJON) && (f || Object.keys(lager.data.sett).length)) toast(`Oppdatert til versjon ${VERSJON}.`); } catch {} }
 let reg = null, nyKlar = false, forste = false; // forste: første installasjon er ferdig
